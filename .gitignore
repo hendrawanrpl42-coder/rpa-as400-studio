@@ -1,0 +1,17 @@
+node_modules/
+build/
+build_out/
+release_assets/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+__pycache__/
+*.py[cod]
+*.spec
+*.db
+logs/
+data/
+

@@ -1,0 +1,122 @@
+==============================================================================
+PANDUAN VERIFIKASI UNIT TEST & COMPILE / JALANKAN RPA STUDIO
+RPA AS/400 Studio — v22.30 FINAL
+Copyright (c) Hendrawan CBS 2026. All Rights Reserved.
+==============================================================================
+
+CATATAN LINGKUNGAN WAJIB:
+- Dirancang untuk laptop kantor offline/terkunci menggunakan Python Embedded
+  3.14.10 tanpa akses internet, tanpa cmd.exe, dan 100% aman dari AppLocker/EDR.
+- Dependensi runtime wajib hanya `Pillow` dan `openpyxl` (tanpa CDN/npm).
+  SQLite (`sqlite3`) sudah built-in di Python Standard Library (0 paket tambahan).
+  Modul `pyodbc` bersifat 100% OPSIONAL: jika sudah terpasang di Python Anda,
+  RPA Studio langsung memakainya otomatis; jika tidak terpasang, RPA otomatis
+  memakai Native In-Process `odbc32.dll` (`ctypes`) atau `IBM ACS acsbundle.jar`.
+- Fitur baru v22.30 Final:
+  1) Excel-Only AS/400 Page-Break Cleaner (`Clean AS/400 Page Breaks`):
+     Membersihkan otomatis blok pembatas halaman/kop berulang pada spool AS/400
+     (judul berakhiran `Page N`/`Hal N`, banner `5770SS1 V7R5M0...`, formfeed
+     `\f`, super-header `------CPU------`, garis `----`/`====`, metadata `... :`,
+     pengulangan header kolom, dan `* * * END OF LISTING * * *`) menggunakan
+     Adaptive Page-1 Kop Learning — KHUSUS saat ekspor ke Excel (`.xlsx`) saja!
+  2) Data mentah `[CL_OUT]`, ekspor `Text (.txt)` verbatim `dump:`, `CSV`,
+     `JSON`, dan `Find Data` tetap 100% utuh apa adanya tanpa terpotong.
+  3) Dilengkapi checkbox opt-out `Clean AS/400 Page Breaks (Excel only)` di
+     panel Export Excel pada kartu `AS/400 CL Command` dan `SQL (DB2)`
+     (default aktif; DSL `export_clean_pages=no` bila dimatikan) serta badge
+     `Excel Cleaned (-N page breaks)` di modal Test Response.
+  4) Nol false positive pada tabel SQL normal maupun baris data yang teksnya
+     secara sah memuat kata `"Page 2"` / `"Hal 3"`.
+- Dual-backend 5250 otomatis (TIDAK DIUBAH dari versi stabil sebelumnya):
+  IBM Personal Communications (PCOMM / PC5250 COM) dan IBM i Access Client
+  Solutions (IBM ACS / EHLLAPI Bridge).
+- Modul `rpa_studio.py`, `rpa_engine_as400.py`, dan `rpa_mail_owa.py`
+  terverifikasi 100% identik SHA-256 dengan v22.29 (zero regression).
+
+------------------------------------------------------------------------------
+LANGKAH 1 — EKSTRAK ZIP
+------------------------------------------------------------------------------
+1. Ekstrak seluruh isi file `RPAHEND_v22.30_Final_Complete.zip` ke folder kerja
+   baru yang bersih, misalnya:
+     D:\Kerjaan\RPA_Studio_v22_30
+2. Pastikan 11 file rilis berikut berada di folder yang sama:
+     - rpa_studio.py
+     - rpa_engine_as400.py
+     - rpa_table_core.py
+     - rpa_integrations.py
+     - studio_ui.py
+     - rpa_mail_owa.py
+     - test_rpa_v22_30_suite.py
+     - HASIL_UNIT_TEST_v22_30.txt
+     - README.md
+     - CARA_COMPILE_1EXE.txt
+     - HANDOVER_PROGRESS_v22_30.md
+
+------------------------------------------------------------------------------
+LANGKAH 2 — BUKA TERMINAL DI FOLDER RPAHEND & JALANKAN UNIT TEST (201/201 PASS)
+------------------------------------------------------------------------------
+  Set-Location "D:\Kerjaan\RPA_Studio_v22_30"
+  $PY_EXE = "C:\Users\IT210301\Documents\PYTHON\python-3.14.10-embed-amd64\python.exe"
+  & $PY_EXE test_rpa_v22_30_suite.py
+
+Pastikan output akhir menunjukkan:
+  Ran 201 tests in ...s
+  OK
+
+------------------------------------------------------------------------------
+LANGKAH 3 — CARA MENJALANKAN (PILIH YANG PALING AMAN UNTUK ANTIVIRUS/EDR KANTOR)
+------------------------------------------------------------------------------
+[OPSI A — PALING AMAN DARI BLOKIR EDR/ANTIVIRUS: JALANKAN LANGSUNG VIA PYTHON]
+Jika laptop kantor pernah memblokir/mengkarantina `RPA_AS400_Studio.exe`
+("Windows cannot access the specified device, path, or file"), jalankan langsung
+pakai Python Embedded (0% unpacking PyInstaller, langsung buka browser Studio):
+
+  & $PY_EXE rpa_studio.py
+
+[OPSI B — COMPILE FOLDER (--onedir, JAUH LEBIH AMAN DARI FALSE POSITIVE --onefile)]
+Mode `--onedir` tidak mengekstrak file sementara ke `%TEMP%\_MEI*` sehingga jauh
+lebih jarang terkena blokir EDR dibanding `--onefile` (tambahkan
+`--hidden-import=pyodbc` jika `pyodbc` terpasang di Python Embedded Anda):
+
+  $PYI_EXE = "C:\Users\IT210301\Documents\PYTHON\python-3.14.10-embed-amd64\Scripts\pyinstaller.exe"
+
+  & $PYI_EXE --onedir --noconsole --clean --name RPA_Studio_App --paths . `
+    --hidden-import=studio_ui `
+    --hidden-import=rpa_table_core `
+    --hidden-import=rpa_integrations `
+    --hidden-import=rpa_engine_as400 `
+    --hidden-import=rpa_mail_owa `
+    rpa_studio.py
+
+  Hasil berada di: dist\RPA_Studio_App\RPA_Studio_App.exe
+
+[OPSI C — COMPILE STANDALONE 1-EXE (--onefile)]
+Jika kebijakan EDR laptop sudah mengizinkan `--onefile` (tambahkan
+`--hidden-import=pyodbc` bila `pyodbc` terpasang di Python Anda):
+
+  & $PYI_EXE --onefile --noconsole --clean --name RPA_AS400_Studio --paths . `
+    --hidden-import=studio_ui `
+    --hidden-import=rpa_table_core `
+    --hidden-import=rpa_integrations `
+    --hidden-import=rpa_engine_as400 `
+    --hidden-import=rpa_mail_owa `
+    rpa_studio.py
+
+  Hasil berada di: dist\RPA_AS400_Studio.exe
+
+------------------------------------------------------------------------------
+RINGKASAN PEMBARUAN UTAMA v22.30 FINAL
+------------------------------------------------------------------------------
+1. Excel-Only AS/400 Page-Break Cleaner (`rpa_integrations.py`):
+   - `parse_ibmi_cl_output_table(..., clean_page_breaks=True)` dan
+     `clean_as400_excel_rows()` membersihkan pembatas halaman/kop berulang pada
+     spool AS/400 (baik perintah bawaan seperti `DSPOBJD`/`WRKACTJOB`/`DSPLIB`
+     maupun laporan RPG/COBOL kustom dan kueri `SYSTOOLS.SPOOLED_FILE_DATA`)
+     KHUSUS saat ekspor ke Excel (`.xlsx`), tanpa mengubah data mentah `[CL_OUT]`,
+     `.txt`, `.csv`, `.json`, maupun `Find Data`.
+2. Toggle Opt-Out & DSL (`rpa_table_core.py`, `studio_ui.py`):
+   - Checkbox `Clean AS/400 Page Breaks (Excel only)` (default aktif untuk
+     `.xlsx`, menyimpan `export_clean_pages=no` di DSL bila dimatikan) + badge
+     `Excel Cleaned (-N page breaks)` di modal Test Response.
+3. Teruji **201 / 201 Unit Test PASS** (`Test01` – `Test72`, 0 fail, 0 error).
+==============================================================================

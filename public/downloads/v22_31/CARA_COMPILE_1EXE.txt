@@ -1,0 +1,130 @@
+==============================================================================
+PANDUAN VERIFIKASI UNIT TEST & COMPILE / JALANKAN RPA STUDIO
+RPA AS/400 Studio — v22.31 FINAL
+Copyright (c) Hendrawan CBS 2026. All Rights Reserved.
+==============================================================================
+
+CATATAN LINGKUNGAN WAJIB:
+- Dirancang untuk laptop kantor offline/terkunci menggunakan Python Embedded
+  3.14.10 tanpa akses internet, tanpa cmd.exe, dan 100% aman dari AppLocker/EDR.
+- Dependensi runtime wajib hanya `Pillow` dan `openpyxl` (tanpa CDN/npm).
+  SQLite (`sqlite3`) sudah built-in di Python Standard Library (0 paket tambahan).
+  Modul `pyodbc` bersifat 100% OPSIONAL: jika sudah terpasang di Python Anda,
+  RPA Studio langsung memakainya otomatis; jika tidak terpasang, RPA otomatis
+  memakai Native In-Process `odbc32.dll` (`ctypes`) atau `IBM ACS acsbundle.jar`.
+- Fitur baru v22.31 Final:
+  1) 100% Verbatim Fixed-Width Spacing pada `TempDataStore` & `Find Data`:
+     Seluruh baris mentah maupun hasil pencarian kolom (`Column Equals` /
+     `Column Contains`) mempertahankan posisi karakter & spasi persis teks
+     asli (tidak lagi dirapatkan di grid `Matched Rows`, tabel Auto Vars,
+     Debug Vars, maupun `_rows.raw_line`) agar slicing `pos:` & rumus angka
+     selalu tepat tanpa bergeser.
+  2) Variabel Penampung Data Bersih Setara Excel (`[CL_CLEAN_OUT]`,
+     `[CL_CLEAN_JSON]`, `[CL_CLEAN_ROW_COUNT]`, `[SQL_CLEAN_OUT]`,
+     `[SQL_CLEAN_JSON]`, `[SQL_CLEAN_ROW_COUNT]`): kop Halaman 1 & pembatas
+     halaman `Page 2+` (termasuk metadata dot-leader tanpa titik dua seperti
+     `DSPFF`) dibersihkan sambil mempertahankan posisi kolom fixed-width asli,
+     sementara `[CL_OUT]` & `CL_1` tetap 100% mentah utuh. Ditambah opsi
+     `Data View: Raw / Clean` (`data_view=clean`) di kartu `Find Data`.
+  3) Perbaikan Input Numerik 100% Seperti Field String:
+     User bebas menghapus seluruh digit termasuk angka pertama pada seluruh
+     input angka (Duration Picker, Visual Pick & Extract Ruler, dst.) tanpa
+     loncat balik ke `1` saat mengetik; validasi angka berjalan halus otomatis.
+- Dual-backend 5250 otomatis (TIDAK DIUBAH dari versi stabil sebelumnya):
+  IBM Personal Communications (PCOMM / PC5250 COM) dan IBM i Access Client
+  Solutions (IBM ACS / EHLLAPI Bridge).
+- Modul `rpa_studio.py`, `rpa_engine_as400.py`, dan `rpa_mail_owa.py`
+  terverifikasi 100% identik SHA-256 dengan v22.29–v22.30 (zero regression).
+
+------------------------------------------------------------------------------
+LANGKAH 1 — EKSTRAK ZIP
+------------------------------------------------------------------------------
+1. Ekstrak seluruh isi file `RPAHEND_v22.31_Final_Complete.zip` ke folder kerja
+   baru yang bersih, misalnya:
+     D:\Kerjaan\RPA_Studio_v22_31
+2. Pastikan 11 file rilis berikut berada di folder yang sama:
+     - rpa_studio.py
+     - rpa_engine_as400.py
+     - rpa_table_core.py
+     - rpa_integrations.py
+     - studio_ui.py
+     - rpa_mail_owa.py
+     - test_rpa_v22_31_suite.py
+     - HASIL_UNIT_TEST_v22_31.txt
+     - README.md
+     - CARA_COMPILE_1EXE.txt
+     - HANDOVER_PROGRESS_v22_31.md
+
+------------------------------------------------------------------------------
+LANGKAH 2 — BUKA TERMINAL DI FOLDER RPAHEND & JALANKAN UNIT TEST (206/206 PASS)
+------------------------------------------------------------------------------
+  Set-Location "D:\Kerjaan\RPA_Studio_v22_31"
+  $PY_EXE = "C:\Users\IT210301\Documents\PYTHON\python-3.14.10-embed-amd64\python.exe"
+  & $PY_EXE test_rpa_v22_31_suite.py
+
+Pastikan output akhir menunjukkan:
+  Ran 206 tests in ...s
+  OK
+
+------------------------------------------------------------------------------
+LANGKAH 3 — CARA MENJALANKAN (PILIH YANG PALING AMAN UNTUK ANTIVIRUS/EDR KANTOR)
+------------------------------------------------------------------------------
+[OPSI A — PALING AMAN DARI BLOKIR EDR/ANTIVIRUS: JALANKAN LANGSUNG VIA PYTHON]
+Jika laptop kantor pernah memblokir/mengkarantina `RPA_AS400_Studio.exe`
+("Windows cannot access the specified device, path, or file"), jalankan langsung
+pakai Python Embedded (0% unpacking PyInstaller, langsung buka browser Studio):
+
+  & $PY_EXE rpa_studio.py
+
+[OPSI B — COMPILE FOLDER (--onedir, JAUH LEBIH AMAN DARI FALSE POSITIVE --onefile)]
+Mode `--onedir` tidak mengekstrak file sementara ke `%TEMP%\_MEI*` sehingga jauh
+lebih jarang terkena blokir EDR dibanding `--onefile` (tambahkan
+`--hidden-import=pyodbc` jika `pyodbc` terpasang di Python Embedded Anda):
+
+  $PYI_EXE = "C:\Users\IT210301\Documents\PYTHON\python-3.14.10-embed-amd64\Scripts\pyinstaller.exe"
+
+  & $PYI_EXE --onedir --noconsole --clean --name RPA_Studio_App --paths . `
+    --hidden-import=studio_ui `
+    --hidden-import=rpa_table_core `
+    --hidden-import=rpa_integrations `
+    --hidden-import=rpa_engine_as400 `
+    --hidden-import=rpa_mail_owa `
+    rpa_studio.py
+
+  Hasil berada di: dist\RPA_Studio_App\RPA_Studio_App.exe
+
+[OPSI C — COMPILE STANDALONE 1-EXE (--onefile)]
+Jika kebijakan EDR laptop sudah mengizinkan `--onefile` (tambahkan
+`--hidden-import=pyodbc` bila `pyodbc` terpasang di Python Anda):
+
+  & $PYI_EXE --onefile --noconsole --clean --name RPA_AS400_Studio --paths . `
+    --hidden-import=studio_ui `
+    --hidden-import=rpa_table_core `
+    --hidden-import=rpa_integrations `
+    --hidden-import=rpa_engine_as400 `
+    --hidden-import=rpa_mail_owa `
+    rpa_studio.py
+
+  Hasil berada di: dist\RPA_AS400_Studio.exe
+
+------------------------------------------------------------------------------
+RINGKASAN PEMBARUAN UTAMA v22.31 FINAL
+------------------------------------------------------------------------------
+1. Spasi Fixed-Width 100% Verbatim di `TempDataStore` & `Find Data` (Semua Mode + UI):
+   - Dataset `CL_1`, `SQL_1`, dan hasil pencarian `Find Data` (`contains`,
+     `col_eq`, `col_contains`, dll.) menyimpan dan menampilkan posisi spasi
+     fixed-width 100% persis teks asli (menggunakan `white-space: pre` pada
+     grid & variabel) sehingga pemotongan `pos:` dan rumus angka tidak bergeser.
+2. Variabel Penampung Data Bersih Setara Excel + Opsi `Data View`:
+   - Otomatis mengisi `[CL_CLEAN_OUT]`, `[CL_CLEAN_JSON]`, `[CL_CLEAN_ROW_COUNT]`,
+     `[SQL_CLEAN_OUT]`, `[SQL_CLEAN_JSON]`, `[SQL_CLEAN_ROW_COUNT]` serta opsi
+     `Data View: Raw (Exact Text) | Clean (No Page Breaks)` di kartu `Find Data`
+     (termasuk pembersihan dot-leader tanpa titik dua seperti `DSPFF`), sambil
+     menjaga `[CL_OUT]` dan `CL_1` 100% mentah apa adanya.
+3. Input Angka 100% Bebas Hapus & Edit Seperti Field String:
+   - Memperbaiki picker durasi dan input Visual Pick & Extract (`Line`/`Start`/`Len`)
+     agar digit pertama bisa dihapus habis saat mengetik tanpa langsung ditimpa `1`,
+     dengan validasi angka tetap berjalan mulus.
+4. Teruji **206 / 206 Unit Test PASS** (`Test01` – `Test73`, 0 fail, 0 error).
+==============================================================================
+

@@ -1,0 +1,165 @@
+name: Build Windows EXE (RPA AS/400 Studio)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  APP_SRC_DIR: public/downloads/v22_31
+  APP_VERSION: v22.31
+  PYTHONUTF8: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  build-windows-exe:
+    name: Test & Compile Windows EXE
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: "x64"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Setup Node.js 22 (for UI JS syntax gate)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Build & Runtime Dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Run Automated Unit Test Suite
+        shell: pwsh
+        working-directory: ${{ env.APP_SRC_DIR }}
+        run: |
+          python test_rpa_v22_31_suite.py
+
+      - name: Clean Temporary Test Folders
+        shell: pwsh
+        run: |
+          foreach ($dir in @("logs", "data", "__pycache__", "configs", "rules", "flags")) {
+            $target = Join-Path "${{ env.APP_SRC_DIR }}" $dir
+            if (Test-Path $target) {
+              Remove-Item -Recurse -Force $target
+            }
+          }
+
+      - name: Build Standalone 1-EXE (--onefile)
+        shell: pwsh
+        run: |
+          pyinstaller `
+            --onefile `
+            --noconsole `
+            --clean `
+            --noconfirm `
+            --name RPA_AS400_Studio `
+            --paths "${{ env.APP_SRC_DIR }}" `
+            --distpath "build_out/onefile" `
+            --workpath "build_out/work_onefile" `
+            --specpath "build_out/spec" `
+            --hidden-import=studio_ui `
+            --hidden-import=rpa_table_core `
+            --hidden-import=rpa_integrations `
+            --hidden-import=rpa_engine_as400 `
+            --hidden-import=rpa_mail_owa `
+            --hidden-import=pyodbc `
+            --hidden-import=openpyxl `
+            --hidden-import=PIL `
+            --collect-submodules=openpyxl `
+            "${{ env.APP_SRC_DIR }}/rpa_studio.py"
+
+      - name: Build Folder Bundle (--onedir, Anti-EDR Friendly)
+        shell: pwsh
+        run: |
+          pyinstaller `
+            --onedir `
+            --noconsole `
+            --clean `
+            --noconfirm `
+            --name RPA_Studio_App `
+            --paths "${{ env.APP_SRC_DIR }}" `
+            --distpath "build_out/onedir" `
+            --workpath "build_out/work_onedir" `
+            --specpath "build_out/spec" `
+            --hidden-import=studio_ui `
+            --hidden-import=rpa_table_core `
+            --hidden-import=rpa_integrations `
+            --hidden-import=rpa_engine_as400 `
+            --hidden-import=rpa_mail_owa `
+            --hidden-import=pyodbc `
+            --hidden-import=openpyxl `
+            --hidden-import=PIL `
+            --collect-submodules=openpyxl `
+            "${{ env.APP_SRC_DIR }}/rpa_studio.py"
+
+      - name: Package Release Artifacts & Checksums
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "release_assets" | Out-Null
+
+          # 1. Standalone 1-EXE
+          Copy-Item "build_out/onefile/RPA_AS400_Studio.exe" "release_assets/RPA_AS400_Studio.exe" -Force
+
+          # 2. Portable --onedir folder bundle (ZIP)
+          Compress-Archive -Path "build_out/onedir/RPA_Studio_App" -DestinationPath "release_assets/RPA_Studio_App_onedir_win64.zip" -Force
+
+          # 3. Complete Python source bundle + quick scripts
+          Copy-Item "public/downloads/RPAHEND_v22.31_Final_Complete.zip" "release_assets/RPAHEND_v22.31_Final_Complete.zip" -Force
+          Copy-Item "${{ env.APP_SRC_DIR }}/CARA_COMPILE_1EXE.txt" "release_assets/CARA_COMPILE_1EXE.txt" -Force
+          Copy-Item "${{ env.APP_SRC_DIR }}/HASIL_UNIT_TEST_v22_31.txt" "release_assets/HASIL_UNIT_TEST_v22_31.txt" -Force
+
+          # 4. SHA-256 verification checksums
+          $lines = Get-ChildItem -Path "release_assets" -File | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)"
+          }
+          $lines | Set-Content -Path "release_assets/SHA256SUMS.txt" -Encoding UTF8
+
+          Write-Host "=== Release Assets ==="
+          Get-ChildItem -Path "release_assets" -File | Select-Object Name, Length | Format-Table -AutoSize
+          Get-Content "release_assets/SHA256SUMS.txt"
+
+      - name: Upload Build Artifacts (Downloadable from Actions Tab)
+        uses: actions/upload-artifact@v4
+        with:
+          name: RPA-AS400-Studio-${{ env.APP_VERSION }}-Windows-x64
+          path: release_assets/*
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Create GitHub Release (on Tag Push v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release_assets/*
+          body: |
+            ## RPA AS/400 Studio ${{ github.ref_name }} (Windows x64)
+
+            Otomatis dikompilasi dan diuji oleh GitHub Actions dari source resmi **`public/downloads/v22_31/`**.
+
+            ### Pilihan Unduhan
+            - **`RPA_AS400_Studio.exe`** — Versi *standalone* 1 file EXE (`--onefile --noconsole`).
+            - **`RPA_Studio_App_onedir_win64.zip`** — Versi folder portabel (`--onedir --noconsole`), **lebih disarankan untuk laptop kantor dengan EDR/Antivirus ketat**.
+            - **`RPAHEND_v22.31_Final_Complete.zip`** — Source Python lengkap (11 berkas + README + hasil unit test).
+            - **`SHA256SUMS.txt`** — Checksum SHA-256 untuk verifikasi keutuhan berkas.
+
+            > **Catatan Keamanan:** Jalankan dengan membuka `RPA_AS400_Studio.exe` atau `RPA_Studio_App\RPA_Studio_App.exe`. Aplikasi berjalan 100% lokal (`http://127.0.0.1:8765`).

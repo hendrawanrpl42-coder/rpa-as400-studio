@@ -1,0 +1,116 @@
+==============================================================================
+PANDUAN VERIFIKASI UNIT TEST & COMPILE / JALANKAN RPA STUDIO
+RPA AS/400 Studio — v22.24 FINAL
+Copyright (c) Hendrawan CBS 2026. All Rights Reserved.
+==============================================================================
+
+CATATAN LINGKUNGAN WAJIB:
+- Dirancang untuk laptop kantor offline/terkunci menggunakan Python Embedded
+  3.14.10 tanpa akses internet, tanpa cmd.exe, dan 100% aman dari AppLocker/EDR.
+- Dependensi runtime wajib hanya `Pillow` dan `openpyxl` (tanpa CDN/npm).
+  Modul `pyodbc` bersifat 100% OPSIONAL: jika sudah terpasang di Python Anda,
+  RPA Studio langsung memakainya otomatis; jika tidak terpasang, RPA otomatis
+  memakai Native In-Process `odbc32.dll` (`ctypes`) atau `IBM ACS acsbundle.jar`.
+- Dual-backend 5250 otomatis (TIDAK DIUBAH dari versi stabil sebelumnya):
+  IBM Personal Communications (PCOMM / PC5250 COM) dan IBM i Access Client
+  Solutions (IBM ACS / EHLLAPI Bridge).
+- Pengaturan Kustom Studio tersimpan otomatis di `data\studio_settings.json`
+  (termasuk profil tampilan & menu per Windows User ID, default config/sub/snippet,
+  Admin Lock berbasis PBKDF2-HMAC-SHA256, serta Export/Import JSON portabel
+  tanpa menyertakan password/rahasia apa pun).
+- Modul inti stabil (`rpa_engine_as400.py`, `rpa_integrations.py`, dan
+  `rpa_mail_owa.py`) terverifikasi 100% identik SHA-256 dengan v22.23 Final.
+
+------------------------------------------------------------------------------
+LANGKAH 1 — EKSTRAK ZIP
+------------------------------------------------------------------------------
+1. Ekstrak seluruh isi file `RPAHEND_v22.24_Final_Complete.zip` ke folder kerja
+   baru yang bersih, misalnya:
+     D:\Kerjaan\RPA_Studio_v22_24
+2. Pastikan 11 file rilis berikut berada di folder yang sama:
+     - rpa_studio.py
+     - rpa_engine_as400.py
+     - rpa_table_core.py
+     - rpa_integrations.py
+     - studio_ui.py
+     - rpa_mail_owa.py
+     - test_rpa_v22_24_suite.py
+     - HASIL_UNIT_TEST_v22_24.txt
+     - README.md
+     - CARA_COMPILE_1EXE.txt
+     - HANDOVER_PROGRESS_v22_24.md
+
+------------------------------------------------------------------------------
+LANGKAH 2 — BUKA TERMINAL DI FOLDER RPAHEND & JALANKAN UNIT TEST (176/176 PASS)
+------------------------------------------------------------------------------
+  Set-Location "D:\Kerjaan\RPA_Studio_v22_24"
+  $PY_EXE = "C:\Users\IT210301\Documents\PYTHON\python-3.14.10-embed-amd64\python.exe"
+  & $PY_EXE test_rpa_v22_24_suite.py
+
+Pastikan output akhir menunjukkan:
+  Ran 176 tests in ...s
+  OK
+
+------------------------------------------------------------------------------
+LANGKAH 3 — CARA MENJALANKAN (PILIH YANG PALING AMAN UNTUK ANTIVIRUS/EDR KANTOR)
+------------------------------------------------------------------------------
+[OPSI A — PALING AMAN DARI BLOKIR EDR/ANTIVIRUS: JALANKAN LANGSUNG VIA PYTHON]
+Jika laptop kantor pernah memblokir/mengkarantina `RPA_AS400_Studio.exe`
+("Windows cannot access the specified device, path, or file"), jalankan langsung
+pakai Python Embedded (0% unpacking PyInstaller, langsung buka browser Studio):
+
+  & $PY_EXE rpa_studio.py
+
+[OPSI B — COMPILE FOLDER (--onedir, JAUH LEBIH AMAN DARI FALSE POSITIVE --onefile)]
+Mode `--onedir` tidak mengekstrak file sementara ke `%TEMP%\_MEI*` sehingga jauh
+lebih jarang terkena blokir EDR dibanding `--onefile` (tambahkan
+`--hidden-import=pyodbc` jika `pyodbc` terpasang di Python Embedded Anda):
+
+  $PYI_EXE = "C:\Users\IT210301\Documents\PYTHON\python-3.14.10-embed-amd64\Scripts\pyinstaller.exe"
+
+  & $PYI_EXE --onedir --noconsole --clean --name RPA_Studio_App --paths . `
+    --hidden-import=studio_ui `
+    --hidden-import=rpa_table_core `
+    --hidden-import=rpa_integrations `
+    --hidden-import=rpa_engine_as400 `
+    --hidden-import=rpa_mail_owa `
+    rpa_studio.py
+
+  Hasil berada di: dist\RPA_Studio_App\RPA_Studio_App.exe
+
+[OPSI C — COMPILE STANDALONE 1-EXE (--onefile)]
+Jika kebijakan EDR laptop sudah mengizinkan `--onefile` (tambahkan
+`--hidden-import=pyodbc` bila `pyodbc` terpasang di Python Anda):
+
+  & $PYI_EXE --onefile --noconsole --clean --name RPA_AS400_Studio --paths . `
+    --hidden-import=studio_ui `
+    --hidden-import=rpa_table_core `
+    --hidden-import=rpa_integrations `
+    --hidden-import=rpa_engine_as400 `
+    --hidden-import=rpa_mail_owa `
+    rpa_studio.py
+
+  Hasil berada di: dist\RPA_AS400_Studio.exe
+
+------------------------------------------------------------------------------
+RINGKASAN PEMBARUAN UTAMA v22.24 FINAL
+------------------------------------------------------------------------------
+1. Fix Full Label Record AS/400 (`fill:` / `fill_smart:` / `fill_row:`):
+   - Menangkap seluruh karakter apa pun hingga karakter terakhir sebelum field
+     (`:`, `.`, `=`, `-`, angka, simbol) sehingga tidak lagi bentrok dengan
+     label mirip pada layar yang sama.
+   - Otomatis menghitung `occurrence` bila benar-benar ada label identik ganda
+     dan memperluas jangkar `fill_row:` arah `left` agar unik di subfile.
+2. Menu `Studio Settings` Lengkap (`data\studio_settings.json`):
+   - Kustomisasi Default Headers & Starter DSL untuk New Config (+ 1-klik
+     `Load from Current Designer Config`), Default Subroutines `[SUB]` (+ tombol
+     bintang `★` di Designer), dan kebijakan Built-in Snippets.
+3. Kustomisasi Tampilan & Pilihan Menu per Windows User ID:
+   - Deteksi otomatis Windows User ID, profil per User ID + `DEFAULT`, role
+     preset (`Developer`, `Operator`, `Supervisor`), filter `Allowed Configs`,
+     pilihan granular Tab/Sub-Tab/Designer Tools/Action Groups/Assets, serta
+     kustomisasi warna, tema, branding, density, radius, & ukuran font secara live.
+4. Admin Lock Opsional (`PBKDF2-HMAC-SHA256` + `Ctrl+Shift+A`) & Export/Import
+   1 File `.json` Portabel (Merge/Replace, 100% bebas password/secret).
+5. Teruji **176 / 176 Unit Test PASS** (`Test01` – `Test66`, 0 fail, 0 error).
+==============================================================================

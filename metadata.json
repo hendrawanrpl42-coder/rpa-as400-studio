@@ -1,0 +1,6 @@
+{
+  "name": "RPA AS/400 Studio v22.5 — Release & Audit Portal",
+  "description": "Portal rilis resmi RPA AS/400 Studio v22.5 Final (20 perbaikan bug audit, 85/85 unit test PASS, paket ZIP lengkap beserta README.md dan hasil unit test).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,112 @@
+==============================================================================
+PANDUAN VERIFIKASI UNIT TEST & COMPILE 1-EXE (RPA_AS400_Studio.exe)
+RPA AS/400 Studio — v22.19 FINAL
+Copyright (c) Hendrawan CBS 2026. All Rights Reserved.
+==============================================================================
+
+CATATAN LINGKUNGAN WAJIB:
+- Dirancang untuk laptop kantor offline/terkunci menggunakan Python Embedded
+  3.14.10 tanpa akses internet, tanpa cmd.exe, dan 100% aman dari AppLocker.
+- Dependensi runtime hanya `Pillow` dan `openpyxl` (tanpa CDN/npm, tanpa file
+  `.ps1` sementara di disk, P/Invoke & ODBC SQL worker berjalan murni in-memory
+  via SysWOW64/System32 PowerShell tanpa `-ExecutionPolicy Bypass`).
+- Dual-backend otomatis: IBM Personal Communications (PCOMM / PC5250 COM) dan
+  IBM i Access Client Solutions (IBM ACS / EHLLAPI Bridge).
+- Workflow yang tidak memakai aksi layar 5250 (hanya SQL / TCP / HTTP / MFT /
+  Logic) dapat langsung dijalankan tanpa perlu membuka emulator PCOMM / IBM ACS.
+- Integrasi SQL (DB2) terhubung ke IBM i / AS400 DB2 melalui IBM i Access ODBC
+  Driver (via .NET `System.Data.Odbc` in-memory PowerShell, tanpa `pyodbc`) atau
+  SQLite bawaan stdlib Python.
+- Integrasi MFT / SFTP IFS menggunakan Windows OpenSSH `sftp.exe` bawaan OS
+  dengan `SSH_ASKPASS` in-process (atau fallback FTPS TLS stdlib Python),
+  tanpa aplikasi tambahan seperti WinSCP.
+- Untuk workflow yang mengakses layar 5250, pastikan RPA Studio dan emulator
+  (PCOMM / IBM ACS) dijalankan pada level hak akses Windows yang sama.
+
+------------------------------------------------------------------------------
+LANGKAH 1 — EKSTRAK ZIP
+------------------------------------------------------------------------------
+1. Ekstrak seluruh isi file `RPAHEND_v22.19_Final_Complete.zip` ke satu folder
+   kerja, misalnya:
+     C:\Users\IT210301\Documents\RPAHEND
+2. Pastikan 11 file rilis berikut berada di folder yang sama:
+     - rpa_studio.py
+     - rpa_engine_as400.py
+     - rpa_table_core.py
+     - rpa_integrations.py
+     - studio_ui.py
+     - rpa_mail_owa.py
+     - test_rpa_v22_19_suite.py
+     - HASIL_UNIT_TEST_v22_19.txt
+     - README.md
+     - CARA_COMPILE_1EXE.txt
+     - HANDOVER_PROGRESS_v22_19.md
+
+------------------------------------------------------------------------------
+LANGKAH 2 — BUKA POWERSHELL DI FOLDER RPAHEND
+------------------------------------------------------------------------------
+Buka Windows PowerShell, lalu masuk ke folder hasil ekstrak:
+
+  Set-Location "C:\Users\IT210301\Documents\RPAHEND"
+
+------------------------------------------------------------------------------
+LANGKAH 3 — JALANKAN UNIT TEST OTOMATIS (155/155 TEST PASS)
+------------------------------------------------------------------------------
+Jalankan perintah berikut dengan Python Embedded (atau `python` bila di PATH):
+
+  $PY_EXE = "C:\Users\IT210301\Documents\PYTHON\python-3.14.10-embed-amd64\python.exe"
+  & $PY_EXE test_rpa_v22_19_suite.py
+
+Pastikan output akhir menunjukkan:
+  Ran 155 tests in ...s
+  OK
+
+------------------------------------------------------------------------------
+LANGKAH 4 — COMPILE MENJADI STANDALONE 1-EXE (PyInstaller)
+------------------------------------------------------------------------------
+Jalankan perintah PowerShell berikut dari dalam folder RPAHEND:
+
+  $PYI_EXE = "C:\Users\IT210301\Documents\PYTHON\python-3.14.10-embed-amd64\Scripts\pyinstaller.exe"
+
+  & $PYI_EXE --onefile --noconsole --clean --name RPA_AS400_Studio --paths . `
+    --hidden-import=studio_ui `
+    --hidden-import=rpa_table_core `
+    --hidden-import=rpa_integrations `
+    --hidden-import=rpa_engine_as400 `
+    --hidden-import=rpa_mail_owa `
+    rpa_studio.py
+
+(Opsional) Jika ingin melihat jendela console untuk debugging stdout, hapus
+flag `--noconsole`.
+
+------------------------------------------------------------------------------
+LANGKAH 5 — HASIL COMPILE & CARA MENJALANKAN
+------------------------------------------------------------------------------
+1. File executable 1-EXE berada di:
+     dist\RPA_AS400_Studio.exe
+2. Salin `RPA_AS400_Studio.exe` ke folder kerja operasional Anda.
+3. Klik ganda `RPA_AS400_Studio.exe` — browser lokal akan terbuka otomatis
+   menampilkan RPA AS/400 Studio.
+
+------------------------------------------------------------------------------
+RINGKASAN PEMBARUAN UTAMA v22.19 FINAL
+------------------------------------------------------------------------------
+1. Fix `[WinError 5] Access is denied` pada SQL ODBC PowerShell Worker:
+   - Menggunakan jalur eksplisit `SysWOW64\WindowsPowerShell\v1.0\powershell.exe`
+     hanya dengan `-NoProfile -EncodedCommand` (tanpa `-ExecutionPolicy Bypass`)
+     serta auto-fallback otomatis ke `System32` bila akses ditolak atau mismatch
+     arsitektur ODBC 32-bit/64-bit.
+2. Kartu `SQL (DB2)` Lebih Simpel + Login IP & Auth Vault Langsung di Kartu:
+   - Pilihan `Server / Login (DB2)` + tombol `+ Setup Login` + `Test Login`
+     tampil langsung di kartu; pada `Direct Login`, kolom `Host / IP (AS400)`,
+     `Login (Auth Vault)`, dan `Library (Optional)` langsung muncul tanpa harus
+     membuka menu Advanced.
+   - Validasi Host/IP & Login berjalan sebelum PowerShell dinyalakan (`LOGIN_REQ`).
+   - Seluruh pengaturan tidak perlu dihapus dari kartu (`Insert Snippet...`,
+     `Variable Binding`, `Driver Override`, `Override ODBC DSN`, `SQLite DB Path`).
+3. Istilah 100% General (Tanpa Kata "Transaction" / "transaksi"):
+   - 3 Mode bersih: `Query (SELECT)`, `Execute (INSERT / UPDATE / DELETE)`, dan
+     `Group Control (Begin / Commit / Rollback)` (`Begin Group` / `Commit Group`
+     / `Rollback Group`).
+   - Teruji lengkap **155/155 Unit Test PASS** (61 Test Classes).
+==============================================================================

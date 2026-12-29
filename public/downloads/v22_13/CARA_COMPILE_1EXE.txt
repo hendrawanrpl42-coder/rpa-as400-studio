@@ -1,0 +1,107 @@
+==============================================================================
+PANDUAN VERIFIKASI UNIT TEST & COMPILE 1-EXE (RPA_AS400_Studio.exe)
+RPA AS/400 Studio — v22.13 FINAL
+Copyright (c) Hendrawan CBS 2026. All Rights Reserved.
+==============================================================================
+
+CATATAN LINGKUNGAN WAJIB:
+- Dirancang untuk laptop kantor offline/terkunci menggunakan Python Embedded
+  3.14.10 tanpa akses internet, tanpa cmd.exe, dan 100% aman dari AppLocker.
+- Dependensi runtime hanya `Pillow` dan `openpyxl` (tanpa CDN/npm, tanpa file
+  `.ps1` sementara di disk, P/Invoke murni in-memory `Reflection.Emit`).
+- Dual-backend otomatis: IBM Personal Communications (PCOMM / PC5250 COM) dan
+  IBM i Access Client Solutions (IBM ACS / EHLLAPI Bridge).
+- Workflow yang tidak memakai aksi layar 5250 (hanya TCP / HTTP / MFT / Logic)
+  dapat langsung dijalankan tanpa perlu membuka emulator PCOMM / IBM ACS.
+- Integrasi MFT / SFTP IFS menggunakan Windows OpenSSH `sftp.exe` bawaan OS
+  dengan `SSH_ASKPASS` in-process (atau fallback FTPS TLS stdlib Python),
+  tanpa aplikasi tambahan seperti WinSCP.
+- Untuk workflow yang mengakses layar 5250, pastikan RPA Studio dan emulator
+  (PCOMM / IBM ACS) dijalankan pada level hak akses Windows yang sama.
+
+------------------------------------------------------------------------------
+LANGKAH 1 — EKSTRAK ZIP
+------------------------------------------------------------------------------
+1. Ekstrak seluruh isi file `RPAHEND_v22.13_Final_Complete.zip` ke satu folder
+   kerja, misalnya:
+     C:\Users\IT210301\Documents\RPAHEND
+2. Pastikan 11 file rilis berikut berada di folder yang sama:
+     - rpa_studio.py
+     - rpa_engine_as400.py
+     - rpa_table_core.py
+     - rpa_integrations.py
+     - studio_ui.py
+     - rpa_mail_owa.py
+     - test_rpa_v22_13_suite.py
+     - HASIL_UNIT_TEST_v22_13.txt
+     - README.md
+     - CARA_COMPILE_1EXE.txt
+     - HANDOVER_PROGRESS_v22_13.md
+
+------------------------------------------------------------------------------
+LANGKAH 2 — BUKA POWERSHELL DI FOLDER RPAHEND
+------------------------------------------------------------------------------
+Buka Windows PowerShell, lalu masuk ke folder hasil ekstrak:
+
+  Set-Location "C:\Users\IT210301\Documents\RPAHEND"
+
+------------------------------------------------------------------------------
+LANGKAH 3 — JALANKAN UNIT TEST OTOMATIS (127/127 TEST PASS)
+------------------------------------------------------------------------------
+Jalankan perintah berikut dengan Python Embedded (atau `python` bila di PATH):
+
+  $PY_EXE = "C:\Users\IT210301\Documents\PYTHON\python-3.14.10-embed-amd64\python.exe"
+  & $PY_EXE test_rpa_v22_13_suite.py
+
+Pastikan output akhir menunjukkan:
+  Ran 127 tests in ...s
+  OK
+
+------------------------------------------------------------------------------
+LANGKAH 4 — COMPILE MENJADI STANDALONE 1-EXE (PyInstaller)
+------------------------------------------------------------------------------
+Jalankan perintah PowerShell berikut dari dalam folder RPAHEND:
+
+  $PYI_EXE = "C:\Users\IT210301\Documents\PYTHON\python-3.14.10-embed-amd64\Scripts\pyinstaller.exe"
+
+  & $PYI_EXE --onefile --noconsole --clean --name RPA_AS400_Studio --paths . `
+    --hidden-import=studio_ui `
+    --hidden-import=rpa_table_core `
+    --hidden-import=rpa_integrations `
+    --hidden-import=rpa_engine_as400 `
+    --hidden-import=rpa_mail_owa `
+    rpa_studio.py
+
+(Opsional) Jika ingin melihat jendela console untuk debugging stdout, hapus
+flag `--noconsole`.
+
+------------------------------------------------------------------------------
+LANGKAH 5 — HASIL COMPILE & CARA MENJALANKAN
+------------------------------------------------------------------------------
+1. File executable 1-EXE berada di:
+     dist\RPA_AS400_Studio.exe
+2. Salin `RPA_AS400_Studio.exe` ke folder kerja operasional Anda.
+3. Klik ganda `RPA_AS400_Studio.exe` — browser lokal akan terbuka otomatis
+   menampilkan RPA AS/400 Studio.
+
+------------------------------------------------------------------------------
+RINGKASAN PEMBARUAN UTAMA v22.13 FINAL
+------------------------------------------------------------------------------
+1. Stabilisasi SFTP / MFT `list_dir` (Parser Multi-Format + Fallback `ls -1`):
+   - Parser `_parse_ls_la_entries` mendukung permission ACL 10/11-karakter,
+     nama grup berspasi, tanggal ISO & day-first, DOS FTP LIST, symlink, serta
+     fallback otomatis ke `ls -1` / `NLST` (`_parse_ls_1_entries`) + diagnostik
+     `last_raw_ls_sample`.
+2. Real-Time Step Logs MFT + Panel `Execution Trace / Activity Log`:
+   - Setiap tahapan MFT (snapshot, upload, polling scan, stabilisasi, download,
+     parsing) tercatat berurutan dan langsung tampil di modal Live Test (`▶`).
+3. Perbaikan Visibilitas Light Mode + Debug Variable Inspector:
+   - Seluruh teks putih/pucat hardcoded di Light Mode diganti CSS theme tokens
+     (`var(--text)`, `var(--accent)`, `var(--ok)`, `var(--amber)`, `var(--red)`),
+     plus kotak filter live, klik-untuk-salin `[VAR]`, dan indikator `(kosong)`.
+4. Fix `Extract Data Rules` Anti-Hilang & Anti-Terpotong + MFT Conditional UI:
+   - Ganti dropdown mode tidak lagi menghilangkan baris, grid `.ex-rule-params`
+     anti-clipping (2 baris untuk `JSON Array Find Where`), dan kartu MFT
+     menyembunyikan `Extract Data Rules` saat `Upload Only` / `Download File Only`
+     (127/127 Unit Test PASS).
+==============================================================================

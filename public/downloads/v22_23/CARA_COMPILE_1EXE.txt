@@ -1,0 +1,123 @@
+==============================================================================
+PANDUAN VERIFIKASI UNIT TEST & COMPILE / JALANKAN RPA STUDIO
+RPA AS/400 Studio — v22.23 FINAL
+Copyright (c) Hendrawan CBS 2026. All Rights Reserved.
+==============================================================================
+
+CATATAN LINGKUNGAN WAJIB:
+- Dirancang untuk laptop kantor offline/terkunci menggunakan Python Embedded
+  3.14.10 tanpa akses internet, tanpa cmd.exe, dan 100% aman dari AppLocker/EDR.
+- Dependensi runtime wajib hanya `Pillow` dan `openpyxl` (tanpa CDN/npm).
+  Modul `pyodbc` bersifat 100% OPSIONAL: jika sudah terpasang di Python Anda,
+  RPA Studio langsung memakainya otomatis; jika tidak terpasang, RPA otomatis
+  memakai Native In-Process `odbc32.dll` (`ctypes`) atau `IBM ACS acsbundle.jar`.
+- Dual-backend 5250 otomatis (TIDAK DIUBAH dari versi stabil sebelumnya):
+  IBM Personal Communications (PCOMM / PC5250 COM) dan IBM i Access Client
+  Solutions (IBM ACS / EHLLAPI Bridge).
+- Integrasi SQL (DB2) 100% BEBAS PowerShell, BEBAS shell Windows, login DB2
+  terpusat di `4. Assets -> Connections` (cukup Host/IP + Auth Vault):
+  1) `pyodbc` (bila terpasang) / Native In-Process `odbc32.dll` (`SQLDriversW`,
+     ketat sesuai arsitektur 64-bit/32-bit, mendukung PCOMM & IBM ACS ODBC).
+  2) Auto-Detect `IBM ACS` (`acsbundle.jar`) & `PCOMM / Client Access`
+     (`jt400.jar`) + Java 8–25 dengan explicit `URLClassLoader` +
+     `Driver.connect(url, props)` & otomatis ekstrak nested `jt400.jar`.
+  3) Mendukung penuh tabel **tanpa journal (`SQL7008` / `WITH NC`)** di mode
+     Normal maupun No-Journal saat **Play** maupun **Run**, penulisan bebas
+     **`LIBRARY.OBJECT` atau `LIBRARY/OBJECT`**, serta **Named SQL Commit
+     Groups** & **Standalone Commit/Rollback**.
+  4) Local SQLite (`sqlite3` bawaan Python).
+- Workflow yang tidak memakai aksi layar 5250 (hanya SQL / TCP / HTTP / MFT /
+  Logic) dapat langsung dijalankan tanpa perlu membuka emulator PCOMM / IBM ACS.
+
+------------------------------------------------------------------------------
+LANGKAH 1 — EKSTRAK ZIP
+------------------------------------------------------------------------------
+1. Ekstrak seluruh isi file `RPAHEND_v22.23_Final_Complete.zip` ke folder kerja
+   baru yang bersih, misalnya:
+     D:\Kerjaan\RPA_Studio_v22_23
+2. Pastikan 11 file rilis berikut berada di folder yang sama:
+     - rpa_studio.py
+     - rpa_engine_as400.py
+     - rpa_table_core.py
+     - rpa_integrations.py
+     - studio_ui.py
+     - rpa_mail_owa.py
+     - test_rpa_v22_23_suite.py
+     - HASIL_UNIT_TEST_v22_23.txt
+     - README.md
+     - CARA_COMPILE_1EXE.txt
+     - HANDOVER_PROGRESS_v22_23.md
+
+------------------------------------------------------------------------------
+LANGKAH 2 — BUKA TERMINAL DI FOLDER RPAHEND & JALANKAN UNIT TEST (172/172 PASS)
+------------------------------------------------------------------------------
+  Set-Location "D:\Kerjaan\RPA_Studio_v22_23"
+  $PY_EXE = "C:\Users\IT210301\Documents\PYTHON\python-3.14.10-embed-amd64\python.exe"
+  & $PY_EXE test_rpa_v22_23_suite.py
+
+Pastikan output akhir menunjukkan:
+  Ran 172 tests in ...s
+  OK
+
+------------------------------------------------------------------------------
+LANGKAH 3 — CARA MENJALANKAN (PILIH YANG PALING AMAN UNTUK ANTIVIRUS/EDR KANTOR)
+------------------------------------------------------------------------------
+[OPSI A — PALING AMAN DARI BLOKIR EDR/ANTIVIRUS: JALANKAN LANGSUNG VIA PYTHON]
+Jika laptop kantor pernah memblokir/mengkarantina `RPA_AS400_Studio.exe`
+("Windows cannot access the specified device, path, or file"), jalankan langsung
+pakai Python Embedded (0% unpacking PyInstaller, langsung buka browser Studio):
+
+  & $PY_EXE rpa_studio.py
+
+[OPSI B — COMPILE FOLDER (--onedir, JAUH LEBIH AMAN DARI FALSE POSITIVE --onefile)]
+Mode `--onedir` tidak mengekstrak file sementara ke `%TEMP%\_MEI*` sehingga jauh
+lebih jarang terkena blokir EDR dibanding `--onefile` (tambahkan
+`--hidden-import=pyodbc` jika `pyodbc` terpasang di Python Embedded Anda):
+
+  $PYI_EXE = "C:\Users\IT210301\Documents\PYTHON\python-3.14.10-embed-amd64\Scripts\pyinstaller.exe"
+
+  & $PYI_EXE --onedir --noconsole --clean --name RPA_Studio_App --paths . `
+    --hidden-import=studio_ui `
+    --hidden-import=rpa_table_core `
+    --hidden-import=rpa_integrations `
+    --hidden-import=rpa_engine_as400 `
+    --hidden-import=rpa_mail_owa `
+    rpa_studio.py
+
+  Hasil berada di: dist\RPA_Studio_App\RPA_Studio_App.exe
+
+[OPSI C — COMPILE STANDALONE 1-EXE (--onefile)]
+Jika kebijakan EDR laptop sudah mengizinkan `--onefile` (tambahkan
+`--hidden-import=pyodbc` bila `pyodbc` terpasang di Python Anda):
+
+  & $PYI_EXE --onefile --noconsole --clean --name RPA_AS400_Studio --paths . `
+    --hidden-import=studio_ui `
+    --hidden-import=rpa_table_core `
+    --hidden-import=rpa_integrations `
+    --hidden-import=rpa_engine_as400 `
+    --hidden-import=rpa_mail_owa `
+    rpa_studio.py
+
+  Hasil berada di: dist\RPA_AS400_Studio.exe
+
+------------------------------------------------------------------------------
+RINGKASAN PEMBARUAN UTAMA v22.23 FINAL
+------------------------------------------------------------------------------
+1. Fix Total `[SQL7008]` (SQLSTATE 55019 reason code 3 — tabel tanpa journal):
+   - Mode `No Journal (WITH NC)` (`tx_mode=no_journal` / `none`) kini otomatis
+     menyetel `commit_mode="none"`, `use_tx=False`, dan `WITH NC` di Play & Run.
+   - Mode Normal (`Commit / Rollback (Auto)`) otomatis fallback `WITH NC` jika
+     tabel AS/400 belum di-journal (aman tanpa double-execute di multi-statement).
+2. Bebas Penulisan `LIBRARY.OBJECT` maupun `LIBRARY/OBJECT`:
+   - `normalize_ibmi_sql_naming()` otomatis menormalisasi nama tabel/objek pada
+     SELECT/INSERT/UPDATE/DELETE/MERGE/CALL tanpa mengubah pembagian (`AMT / 100`)
+     maupun literal string (`'A/B'`).
+3. Login SQL Dipindah Total ke `4. Assets -> Connections`:
+   - Tombol `+ Setup SQL Login` hanya ada di Assets; kartu SQL bersih dari
+     setup login & Direct Login.
+4. Named SQL Commit Groups + Indikator Standalone:
+   - Overview bar Group + jumlah kartu (`GROUP_1 · 1/3`, `2/3`, `3/3`) + tombol
+     `Play Group`, rollback atomik seluruh kartu di Group bila ada error, serta
+     kartu `Standalone` tetap mendukung Commit/Rollback per kartu.
+5. Teruji **172 / 172 Unit Test PASS** (`Test01` – `Test65`, 0 fail, 0 error).
+==============================================================================

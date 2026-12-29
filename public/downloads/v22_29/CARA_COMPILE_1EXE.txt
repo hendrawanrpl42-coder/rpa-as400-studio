@@ -1,0 +1,121 @@
+==============================================================================
+PANDUAN VERIFIKASI UNIT TEST & COMPILE / JALANKAN RPA STUDIO
+RPA AS/400 Studio — v22.29 FINAL
+Copyright (c) Hendrawan CBS 2026. All Rights Reserved.
+==============================================================================
+
+CATATAN LINGKUNGAN WAJIB:
+- Dirancang untuk laptop kantor offline/terkunci menggunakan Python Embedded
+  3.14.10 tanpa akses internet, tanpa cmd.exe, dan 100% aman dari AppLocker/EDR.
+- Dependensi runtime wajib hanya `Pillow` dan `openpyxl` (tanpa CDN/npm).
+  SQLite (`sqlite3`) sudah built-in di Python Standard Library (0 paket tambahan).
+  Modul `pyodbc` bersifat 100% OPSIONAL: jika sudah terpasang di Python Anda,
+  RPA Studio langsung memakainya otomatis; jika tidak terpasang, RPA otomatis
+  memakai Native In-Process `odbc32.dll` (`ctypes`) atau `IBM ACS acsbundle.jar`.
+- Fitur baru v22.29 Final:
+  1) 1 Shared In-Memory Temporary SQLite Output Store per Run (`:memory:` default,
+     replace-in-place O(1) RAM di `[LOOP]`, opsi centang `Save Temp Data Store (.db)`
+     untuk backup ke `logs\temp_db\*.db`, nol UI query SQLite).
+  2) Kartu baru `Find Data` (`find_data:`) dengan dropdown sumber ketat hanya
+     dari kartu integrasi di config (auto-sequenced `CL_1`, `SQL_1`, dst. +
+     live custom `Temp Name`), pencarian instan `< 5 ms`, akses multi-row
+     `[FIND_ROW_1..20]` / `[FIND_LINE_1..20]`, serta `Extract Data Rules` bawaan
+     (`Single Row` maupun `All Matched Rows`).
+  3) Blocking Live Play Console Overlay (`#play-busy-overlay`) saat Play agar
+     user langsung melihat proses live & tidak bisa klik ganda sebelum selesai.
+  4) Seluruh 29 input angka dikonversi menjadi text input bebas panah
+     (*zero-spinner*) dengan validasi angka otomatis.
+- Dual-backend 5250 otomatis (TIDAK DIUBAH dari versi stabil sebelumnya):
+  IBM Personal Communications (PCOMM / PC5250 COM) dan IBM i Access Client
+  Solutions (IBM ACS / EHLLAPI Bridge).
+- Modul `rpa_mail_owa.py` terverifikasi 100% identik SHA-256 dengan v22.19–v22.28.
+
+------------------------------------------------------------------------------
+LANGKAH 1 — EKSTRAK ZIP
+------------------------------------------------------------------------------
+1. Ekstrak seluruh isi file `RPAHEND_v22.29_Final_Complete.zip` ke folder kerja
+   baru yang bersih, misalnya:
+     D:\Kerjaan\RPA_Studio_v22_29
+2. Pastikan 11 file rilis berikut berada di folder yang sama:
+     - rpa_studio.py
+     - rpa_engine_as400.py
+     - rpa_table_core.py
+     - rpa_integrations.py
+     - studio_ui.py
+     - rpa_mail_owa.py
+     - test_rpa_v22_29_suite.py
+     - HASIL_UNIT_TEST_v22_29.txt
+     - README.md
+     - CARA_COMPILE_1EXE.txt
+     - HANDOVER_PROGRESS_v22_29.md
+
+------------------------------------------------------------------------------
+LANGKAH 2 — BUKA TERMINAL DI FOLDER RPAHEND & JALANKAN UNIT TEST (196/196 PASS)
+------------------------------------------------------------------------------
+  Set-Location "D:\Kerjaan\RPA_Studio_v22_29"
+  $PY_EXE = "C:\Users\IT210301\Documents\PYTHON\python-3.14.10-embed-amd64\python.exe"
+  & $PY_EXE test_rpa_v22_29_suite.py
+
+Pastikan output akhir menunjukkan:
+  Ran 196 tests in ...s
+  OK
+
+------------------------------------------------------------------------------
+LANGKAH 3 — CARA MENJALANKAN (PILIH YANG PALING AMAN UNTUK ANTIVIRUS/EDR KANTOR)
+------------------------------------------------------------------------------
+[OPSI A — PALING AMAN DARI BLOKIR EDR/ANTIVIRUS: JALANKAN LANGSUNG VIA PYTHON]
+Jika laptop kantor pernah memblokir/mengkarantina `RPA_AS400_Studio.exe`
+("Windows cannot access the specified device, path, or file"), jalankan langsung
+pakai Python Embedded (0% unpacking PyInstaller, langsung buka browser Studio):
+
+  & $PY_EXE rpa_studio.py
+
+[OPSI B — COMPILE FOLDER (--onedir, JAUH LEBIH AMAN DARI FALSE POSITIVE --onefile)]
+Mode `--onedir` tidak mengekstrak file sementara ke `%TEMP%\_MEI*` sehingga jauh
+lebih jarang terkena blokir EDR dibanding `--onefile` (tambahkan
+`--hidden-import=pyodbc` jika `pyodbc` terpasang di Python Embedded Anda):
+
+  $PYI_EXE = "C:\Users\IT210301\Documents\PYTHON\python-3.14.10-embed-amd64\Scripts\pyinstaller.exe"
+
+  & $PYI_EXE --onedir --noconsole --clean --name RPA_Studio_App --paths . `
+    --hidden-import=studio_ui `
+    --hidden-import=rpa_table_core `
+    --hidden-import=rpa_integrations `
+    --hidden-import=rpa_engine_as400 `
+    --hidden-import=rpa_mail_owa `
+    rpa_studio.py
+
+  Hasil berada di: dist\RPA_Studio_App\RPA_Studio_App.exe
+
+[OPSI C — COMPILE STANDALONE 1-EXE (--onefile)]
+Jika kebijakan EDR laptop sudah mengizinkan `--onefile` (tambahkan
+`--hidden-import=pyodbc` bila `pyodbc` terpasang di Python Anda):
+
+  & $PYI_EXE --onefile --noconsole --clean --name RPA_AS400_Studio --paths . `
+    --hidden-import=studio_ui `
+    --hidden-import=rpa_table_core `
+    --hidden-import=rpa_integrations `
+    --hidden-import=rpa_engine_as400 `
+    --hidden-import=rpa_mail_owa `
+    rpa_studio.py
+
+  Hasil berada di: dist\RPA_AS400_Studio.exe
+
+------------------------------------------------------------------------------
+RINGKASAN PEMBARUAN UTAMA v22.28 FINAL
+------------------------------------------------------------------------------
+1. Exact AS/400 Screen Dump untuk Export `Text (.txt)` (`rpa_integrations.py`):
+   - Pada `AS/400 CL Command` (`cl_cmd:`), memilih format `Text (.txt)` kini
+     SELALU menulis output layar/spool AS/400 100% persis apa adanya (identik
+     dengan `dump:`, menjaga spasi indentasi awal baris 1, nol tanda `|`, nol
+     delimiter aneh — bahkan jika config lama pernah menyimpan `export_delim`).
+   - Pada `SQL (DB2)` (`sql_exec:`), memilih format `Text (.txt)` dengan
+     delimiter kosong (kini default) otomatis mengekspor tabel teks polos
+     berkolom sejajar spasi (`_format_fixed_width_text_dump`, tanpa `|` / `,`).
+2. Sembunyikan Input `Delimiter` pada TXT & JSON di Semua Kartu Export (`studio_ui.py`):
+   - Pada seluruh kartu integrasi yang memiliki fitur Export (`AS/400 CL Command`
+     dan `SQL (DB2)`), kolom `Delimiter` kini disembunyikan saat `Text (.txt)`
+     atau `JSON (.json)` dipilih (hanya tampil untuk `CSV (.csv)`), dengan
+     ekstensi placeholder path dinamis dan keterangan otomatis `dump:`.
+3. Teruji **191 / 191 Unit Test PASS** (`Test01` – `Test70`, 0 fail, 0 error).
+==============================================================================

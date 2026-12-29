@@ -1,0 +1,161 @@
+test_default_and_legacy_normalization (__main__.Test01CaptureModeV15.test_default_and_legacy_normalization) ... ok
+test_two_modes_roundtrip_and_clean_engine (__main__.Test01CaptureModeV15.test_two_modes_roundtrip_and_clean_engine) ... ok
+test_all_modules_compile_cleanly (__main__.Test02SyntaxAndBytecode.test_all_modules_compile_cleanly) ... ok
+test_full_dsl_roundtrip_and_monitor_clean_syntax (__main__.Test03DslParserAndSerializer.test_full_dsl_roundtrip_and_monitor_clean_syntax) ... ok
+test_all_table_formats_and_ruler (__main__.Test04TableStoreAndRuler.test_all_table_formats_and_ruler) ... ok
+test_helpers_and_durations (__main__.Test05ExpressionsAndDurations.test_helpers_and_durations) ... ok
+test_boundary_guard_and_spec (__main__.Test06SmartFieldMatcher5250.test_boundary_guard_and_spec) ... ok
+test_render_color_and_classic (__main__.Test07RenderColorAndClassic.test_render_color_and_classic) ... ok
+test_excel_e2e_atomic_save_and_durations (__main__.Test08EngineE2EAndAtomicSave.test_excel_e2e_atomic_save_and_durations) ... [14:56:35] [BACKUP] Auto-Backup Excel -> /tmp/rpa_ut_e2e_qk3a0qjr/bak/data_bak_20261213_145635.xlsx
+[14:56:35] [INFO] Total baris data ditemukan: 2
+[14:56:35] [SNAP] (Row 0) Bukti [render_color] disimpan -> /tmp/rpa_ut_e2e_qk3a0qjr/caps/snap_row0_20261213_145635_193_001.png
+[14:56:35] [SNAP] (Row 0) Bukti [render] disimpan -> /tmp/rpa_ut_e2e_qk3a0qjr/caps/snap_row0_20261213_145635_226_002.png
+[14:56:35] [MONITOR] Mode MONITORING aktif (while: exists("PROCESSING")) | Interval: 0.5s | Batas waktu: 0 | Max putaran: Tak terbatas
+[14:56:35] [MONITOR] Putaran #1 | Elapsed 0s | Menjalankan langkah monitoring...
+[14:56:35] [MONITOR] Monitoring selesai pada putaran #2 (0.5s) — kondisi terpenuhi/berubah.
+[14:56:35] [INFO] [PROGRESS 1/2] Memproses baris ke-1...
+[14:56:35] [INFO] Kursor diarahkan ke 'CPF' pada (Baris 5, Kolom 4).
+[14:56:35] [DUMP] Dump teks layar -> /tmp/rpa_ut_e2e_qk3a0qjr/dumps/joblog_1.txt
+[14:56:35] [SUBFILE] Tarik subfile selesai: 4 baris -> sheet 'Subfile_Data'.
+[14:56:35] [SNAP] (Row 1) Bukti [render_color] disimpan -> /tmp/rpa_ut_e2e_qk3a0qjr/caps/snap_row1_20261213_145635_773_003.png
+[14:56:35] [EXCEL] Gambar dimasukkan ke kolom Excel 'BUKTI' (baris 2) <- /tmp/rpa_ut_e2e_qk3a0qjr/caps/snap_row1_20261213_145635_773_003.png
+[14:56:35] [INFO] [SKIP DONE 2/2] Baris sudah selesai (STATUS='BERHASIL'), dilewati.
+[14:56:35] [ZIP] ZIP selesai (4 file) -> /tmp/rpa_ut_e2e_qk3a0qjr/mailpack/hasil_pack.zip
+[14:56:35] [AUDIT PACK] Audit Pack selesai -> '/tmp/rpa_ut_e2e_qk3a0qjr/audit/audit_RPA_Run_20261213_145635.zip'
+[14:56:35] [INFO] SELESAI: 1 Diproses (1 Sukses, 0 Gagal, 1 Dilewati) dalam 0.7s | Step: 21.
+ok
+test_preflight_auto_and_parallel_manager (__main__.Test09AutoLaunchAndGracefulRetry.test_preflight_auto_and_parallel_manager) ... ok
+test_snapshot_diff_binds_new_session (__main__.Test09AutoLaunchAndGracefulRetry.test_snapshot_diff_binds_new_session) ... [14:56:35] [INFO] Meluncurkan profil emulator 5250: /tmp/rpa_ut_auto_7v8kl2sl/dummy.ws (sesi awal: ['A'])
+[14:56:35] [INFO] Profil diluncurkan via OS_ASSOC. Menunggu sesi baru aktif...
+[14:56:36] [INFO] Auto-detect sesi emulator baru berhasil -> Sesi C.
+ok
+test_tokens_autozip_and_profile_crud (__main__.Test10MailOwaProfilesAndAutoZip.test_tokens_autozip_and_profile_crud) ... ok
+test_helpers (__main__.Test11StudioHelpersAndScheduler.test_helpers) ... ok
+test_ui_v18_1_standards (__main__.Test12StudioUiV181QualityGate.test_ui_v18_1_standards) ... ok
+test_encode_5250_color_codes (__main__.Test13InteractiveTerminalAndRecorder.test_encode_5250_color_codes) ... ok
+test_interactive_terminal_manager_and_worker_command (__main__.Test13InteractiveTerminalAndRecorder.test_interactive_terminal_manager_and_worker_command) ... ok
+test_resolve_field_record_hint_and_pass_masking (__main__.Test13InteractiveTerminalAndRecorder.test_resolve_field_record_hint_and_pass_masking) ... ok
+test_dsl_roundtrip_mark_and_clean_snap (__main__.Test14StandaloneMarkAndHiddenStripV16.test_dsl_roundtrip_mark_and_clean_snap) ... ok
+test_resolve_marks_and_png_rendering (__main__.Test14StandaloneMarkAndHiddenStripV16.test_resolve_marks_and_png_rendering) ... ok
+test_strip_hidden_nd_and_dump_without_marks (__main__.Test14StandaloneMarkAndHiddenStripV16.test_strip_hidden_nd_and_dump_without_marks) ... ok
+test_e2e_cursor_text_then_read_full_row_and_actions (__main__.Test15DynamicCoordVariablesV161.test_e2e_cursor_text_then_read_full_row_and_actions) ... ok
+test_resolve_int_coord_and_dsl_roundtrip (__main__.Test15DynamicCoordVariablesV161.test_resolve_int_coord_and_dsl_roundtrip) ... ok
+test_fill_row_strict_direction_single_row_and_stop (__main__.Test16StrictSingleRowAndDirectionV162.test_fill_row_strict_direction_single_row_and_stop) ... ok
+test_fill_smart_and_focus_smart_no_cross_row_leak (__main__.Test16StrictSingleRowAndDirectionV162.test_fill_smart_and_focus_smart_no_cross_row_leak) ... ok
+test_mark_field_strict_single_row_and_direction (__main__.Test16StrictSingleRowAndDirectionV162.test_mark_field_strict_single_row_and_direction) ... ok
+test_block_two_input_fields_then_fill_cursor_and_mark_field3 (__main__.Test17MultiFieldFlexMatchAndNullSanitizeV163.test_block_two_input_fields_then_fill_cursor_and_mark_field3) ... ok
+test_null_sanitize_and_flex_whitespace_helpers (__main__.Test17MultiFieldFlexMatchAndNullSanitizeV163.test_null_sanitize_and_flex_whitespace_helpers) ... ok
+test_multichunk_and_no_raw_worker_on_cmdline (__main__.Test18PsWorkerCmdlineLimitGuardV164.test_multichunk_and_no_raw_worker_on_cmdline) ... ok
+test_ps_pcomm_worker_launch_under_windows_limit_and_lossless (__main__.Test18PsWorkerCmdlineLimitGuardV164.test_ps_pcomm_worker_launch_under_windows_limit_and_lossless) ... ok
+test_left_slot_consistency_and_runtime_strict_single_row (__main__.Test19StrictSameRowSmartFill.test_left_slot_consistency_and_runtime_strict_single_row) ... ok
+test_short_label_boundary_spec_smart_routing_and_ps_hardening_v165 (__main__.Test19StrictSameRowSmartFill.test_short_label_boundary_spec_smart_routing_and_ps_hardening_v165) ... [14:56:37] [INFO] Mode Output-Only Excel aktif -> hasil save:/save_img:/subfile akan disimpan ke data\data.xlsx
+[14:56:37] [INFO] SELESAI: 0 Diproses (0 Sukses, 0 Gagal, 0 Dilewati) dalam 0.0s | Step: 3.
+ok
+test_smart_fill_picker_and_scan_never_leak_cross_row (__main__.Test19StrictSameRowSmartFill.test_smart_fill_picker_and_scan_never_leak_cross_row) ... ok
+test_duplicate_label_rows_and_occurrence_roundtrip_and_runtime (__main__.Test20V17RowsOccRetryAndUiRevamp.test_duplicate_label_rows_and_occurrence_roundtrip_and_runtime) ... ok
+test_retry_failed_only_e2e_excel (__main__.Test20V17RowsOccRetryAndUiRevamp.test_retry_failed_only_e2e_excel) ... [14:56:37] [INFO] Total baris data ditemukan: 4
+[14:56:37] [INFO] [SKIP RETRY-ONLY 1/4] Status 'BERHASIL' bukan baris gagal, dilewati.
+[14:56:37] [INFO] [PROGRESS 2/4] Memproses baris ke-2...
+[14:56:37] [INFO] [SKIP RETRY-ONLY 3/4] Status '(kosong)' bukan baris gagal, dilewati.
+[14:56:37] [INFO] [PROGRESS 4/4] Memproses baris ke-4...
+[14:56:37] [INFO] SELESAI: 2 Diproses (2 Sukses, 0 Gagal, 2 Dilewati) dalam 0.0s | Step: 4.
+ok
+test_ui_v17_revamp_controls_and_theme (__main__.Test20V17RowsOccRetryAndUiRevamp.test_ui_v17_revamp_controls_and_theme) ... ok
+test_dsl_erase_roundtrip_all_fill_commands (__main__.Test21FillClearAndOverwriteMode.test_dsl_erase_roundtrip_all_fill_commands) ... ok
+test_pcomm_bridge_and_engine_forward_erase_flag (__main__.Test21FillClearAndOverwriteMode.test_pcomm_bridge_and_engine_forward_erase_flag) ... ok
+test_ps_worker_guards_eraseeof_and_fldext (__main__.Test21FillClearAndOverwriteMode.test_ps_worker_guards_eraseeof_and_fldext) ... ok
+test_studio_ui_three_mode_clear_right_dropdown (__main__.Test21FillClearAndOverwriteMode.test_studio_ui_three_mode_clear_right_dropdown) ... ok
+test_config_auto_history_snapshot_list_and_restore (__main__.Test22V18PolishHistoryValidatorAndBulkOps.test_config_auto_history_snapshot_list_and_restore) ... ok
+test_engine_forwards_rows_and_occurrence_for_read_near_and_focus (__main__.Test22V18PolishHistoryValidatorAndBulkOps.test_engine_forwards_rows_and_occurrence_for_read_near_and_focus) ... ok
+test_smart_preflight_validator_typo_and_missing_table (__main__.Test22V18PolishHistoryValidatorAndBulkOps.test_smart_preflight_validator_typo_and_missing_table) ... ok
+test_v18_clean_cards_bulk_ops_number_reorder_and_inspect_ui (__main__.Test22V18PolishHistoryValidatorAndBulkOps.test_v18_clean_cards_bulk_ops_number_reorder_and_inspect_ui) ... ok
+test_quick_card_buttons_and_clean_sidebar_on_error (__main__.Test23V181QuickCardButtonsCleanSidebarAndSmartRecorder.test_quick_card_buttons_and_clean_sidebar_on_error) ... ok
+test_smart_recorder_v18_1_one_click_autowait_and_hud (__main__.Test23V181QuickCardButtonsCleanSidebarAndSmartRecorder.test_smart_recorder_v18_1_one_click_autowait_and_hud) ... ok
+test_cli_engine_subprocess_all_flags_no_typeerror (__main__.Test24V182MultiKeyExcelStripAndCliAudit.test_cli_engine_subprocess_all_flags_no_typeerror) ... ok
+test_cross_module_ast_signature_audit (__main__.Test24V182MultiKeyExcelStripAndCliAudit.test_cross_module_ast_signature_audit) ... ok
+test_multi_key_fill_row_runtime_and_dsl_roundtrip (__main__.Test24V182MultiKeyExcelStripAndCliAudit.test_multi_key_fill_row_runtime_and_dsl_roundtrip) ... ok
+test_read_excel_preview_rows_and_http_endpoint (__main__.Test24V182MultiKeyExcelStripAndCliAudit.test_read_excel_preview_rows_and_http_endpoint) ... ok
+test_ui_v18_2_multi_key_excel_strip_and_copyright (__main__.Test24V182MultiKeyExcelStripAndCliAudit.test_ui_v18_2_multi_key_excel_strip_and_copyright) ... ok
+test_dump_multipage_enter_key_filter_and_static_stop (__main__.Test25V183MultiPageDumpAndScrollKeys.test_dump_multipage_enter_key_filter_and_static_stop) ... [14:56:39] [DUMP] Dump Multi-Page (2 hal, 2 baris, key=ENTER, filter=2 cocok) -> /tmp/rpa_ut_dumpent_oen9epmy/errors_only.txt
+ok
+test_dump_multipage_pagedown_header_dedup_and_bottom (__main__.Test25V183MultiPageDumpAndScrollKeys.test_dump_multipage_pagedown_header_dedup_and_bottom) ... [14:56:39] [DUMP] Dump Multi-Page (3 hal, 10 baris, key=PAGEDOWN) -> /tmp/rpa_ut_dump183_thbggkmt/full_joblog.txt
+ok
+test_dump_single_and_multipage_dsl_roundtrip (__main__.Test25V183MultiPageDumpAndScrollKeys.test_dump_single_and_multipage_dsl_roundtrip) ... ok
+test_ui_v18_3_multipage_dump_and_copyright (__main__.Test25V183MultiPageDumpAndScrollKeys.test_ui_v18_3_multipage_dump_and_copyright) ... ok
+test_acs_anti_timeout_and_lock_release_guards (__main__.Test26V196AutoDetectPcommAndAcsFast.test_acs_anti_timeout_and_lock_release_guards) ... ok
+test_ehllapi_5250_key_mapping_and_at_escaping (__main__.Test26V196AutoDetectPcommAndAcsFast.test_ehllapi_5250_key_mapping_and_at_escaping) ... ok
+test_emulator_header_parse_normalize_and_roundtrip (__main__.Test26V196AutoDetectPcommAndAcsFast.test_emulator_header_parse_normalize_and_roundtrip) ... ok
+test_launch_emulator_profile_hod_and_ws_routing (__main__.Test26V196AutoDetectPcommAndAcsFast.test_launch_emulator_profile_hod_and_ws_routing) ... ok
+test_run_ps_json_returns_instantly_even_if_child_hangs_on_dll_exit (__main__.Test26V196AutoDetectPcommAndAcsFast.test_run_ps_json_returns_instantly_even_if_child_hangs_on_dll_exit) ... ok
+test_v19_6_restored_v19_0_ui_and_dual_emulator_controls (__main__.Test26V196AutoDetectPcommAndAcsFast.test_v19_6_restored_v19_0_ui_and_dual_emulator_controls) ... ok
+test_v20_3_ibm_acs_eab_fab_no_phantom_red_blocks_in_png_and_codes (__main__.Test27V200CleanDynamicLeftNavAndDebugUX.test_v20_3_ibm_acs_eab_fab_no_phantom_red_blocks_in_png_and_codes) ... ok
+test_v20_4_dynamic_top_right_play_bar_and_hide_disabled_toggle (__main__.Test27V200CleanDynamicLeftNavAndDebugUX.test_v20_4_dynamic_top_right_play_bar_and_hide_disabled_toggle) ... ok
+test_v20_5_output_only_excel_mode_none_and_excel_no_source_and_dll_c_fix (__main__.Test27V200CleanDynamicLeftNavAndDebugUX.test_v20_5_output_only_excel_mode_none_and_excel_no_source_and_dll_c_fix) ... [14:56:39] [INFO] Mode Output-Only Excel aktif -> hasil save:/save_img:/subfile akan disimpan ke /tmp/rpa_ut_outonly_32zswgae/out_none.xlsx
+[14:56:39] [EXCEL] Gambar dimasukkan ke kolom Excel 'before' (baris 2) <- /tmp/rpa_ut_outonly_32zswgae/before.png
+[14:56:39] [EXCEL] Gambar dimasukkan ke kolom Excel 'after' (baris 2) <- /tmp/rpa_ut_outonly_32zswgae/after.png
+[14:56:39] [EXCEL] File output Excel berhasil disimpan -> /tmp/rpa_ut_outonly_32zswgae/out_none.xlsx
+[14:56:39] [INFO] Mode Output-Only Excel aktif -> hasil save:/save_img:/subfile akan disimpan ke /tmp/rpa_ut_outonly_32zswgae/out_excel.xlsx
+[14:56:39] [EXCEL] Gambar dimasukkan ke kolom Excel 'before' (baris 2) <- /tmp/rpa_ut_outonly_32zswgae/before.png
+[14:56:39] [EXCEL] Gambar dimasukkan ke kolom Excel 'after' (baris 2) <- /tmp/rpa_ut_outonly_32zswgae/after.png
+[14:56:39] [EXCEL] File output Excel berhasil disimpan -> /tmp/rpa_ut_outonly_32zswgae/out_excel.xlsx
+ok
+test_v20_6_clean_excel_template_live_preview_and_zindex_layering (__main__.Test27V200CleanDynamicLeftNavAndDebugUX.test_v20_6_clean_excel_template_live_preview_and_zindex_layering) ... ok
+test_v20_7_by_click_rail_data_preview_card_dup_and_bulk_cancel (__main__.Test27V200CleanDynamicLeftNavAndDebugUX.test_v20_7_by_click_rail_data_preview_card_dup_and_bulk_cancel) ... ok
+test_v20_8_zero_browser_autofill_and_palette_keyboard_navigation (__main__.Test27V200CleanDynamicLeftNavAndDebugUX.test_v20_8_zero_browser_autofill_and_palette_keyboard_navigation) ... ok
+test_v20_9_custom_skip_completed_value_not_empty_and_embedded_images (__main__.Test27V200CleanDynamicLeftNavAndDebugUX.test_v20_9_custom_skip_completed_value_not_empty_and_embedded_images) ... ok
+test_v20_card_four_core_actions_ws_hod_launch_and_play_auto_refresh (__main__.Test27V200CleanDynamicLeftNavAndDebugUX.test_v20_card_four_core_actions_ws_hod_launch_and_play_auto_refresh) ... ok
+test_v20_dynamic_visibility_engine_and_zero_clutter_nodata (__main__.Test27V200CleanDynamicLeftNavAndDebugUX.test_v20_dynamic_visibility_engine_and_zero_clutter_nodata) ... ok
+test_v20_left_rail_clean_header_and_no_left_action_bar (__main__.Test27V200CleanDynamicLeftNavAndDebugUX.test_v20_left_rail_clean_header_and_no_left_action_bar) ... ok
+test_v21_0_opsi_b_step_progress_summary_text_email_and_multiline_sql (__main__.Test36V210StepProgressSummaryTextAndMultilineSql.test_v21_0_opsi_b_step_progress_summary_text_email_and_multiline_sql) ... [14:56:39] [INFO] Total baris data ditemukan: 2
+[14:56:39] [SCRIPT] Setup 1
+[14:56:39] [INFO] [SKIP DONE 1/2] Baris sudah selesai (STATUS='BERHASIL'), dilewati.
+[14:56:39] [INFO] [PROGRESS 2/2] Memproses baris ke-2...
+[14:56:39] [SCRIPT] Nested step inside IF for A02
+[14:56:39] [AUDIT PACK] Audit Pack selesai -> '/tmp/rpa_ut_v21__ztstmd2/audit/audit_RPA_Run_20261213_145639.zip'
+[14:56:39] [INFO] SELESAI: 1 Diproses (1 Sukses, 0 Gagal, 1 Dilewati) dalam 0.0s | Step: 6.
+ok
+test_v21_1_fast_snap_no_stale_cursor_overwrite_and_fifo_ui (__main__.Test37V211FastControlPickerAndFifoQueue.test_v21_1_fast_snap_no_stale_cursor_overwrite_and_fifo_ui) ... ok
+test_v22_0_dsl_exact_match_2way_autoscroll_and_automark_before_after (__main__.Test38V220SubfileAutoScrollAndAutoMarkBeforeAfter.test_v22_0_dsl_exact_match_2way_autoscroll_and_automark_before_after) ... [14:56:39] [INFO] Total baris data ditemukan: 1
+/usr/lib/python3.11/subprocess.py:1125: ResourceWarning: subprocess 439 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[14:56:39] [INFO] [PROGRESS 1/1] Memproses baris ke-1...
+[14:56:39] [SCROLL] Auto-Scroll Fase 1 (PAGEDOWN) selesai (1 hal, Bottom 'Bottom') -> lanjut Fase 2 naik (PAGEUP)...
+[14:56:39] [EXCEL] Gambar dimasukkan ke kolom Excel 'before' (baris 2) <- /tmp/rpa_ut_v22_mb1yysf5/snap_1.png
+[14:56:39] [EXCEL] Gambar dimasukkan ke kolom Excel 'after' (baris 2) <- /tmp/rpa_ut_v22_mb1yysf5/snap_2.png
+[14:56:39] [INFO] SELESAI: 1 Diproses (1 Sukses, 0 Gagal, 0 Dilewati) dalam 0.0s | Step: 1.
+ok
+test_v22_1_rapid_before_after_and_manual_snap_never_overwrite (__main__.Test39V221UniqueSnapFilenameNoOverwrite.test_v22_1_rapid_before_after_and_manual_snap_never_overwrite) ... [14:56:39] [SNAP] (Row 1) Bukti [render] disimpan -> /tmp/rpa_ut_v221_t8ypvp6d/caps/snap_row1_before_20261213_145639_922_001.png
+[14:56:39] [SNAP] (Row 1) Bukti [render] disimpan -> /tmp/rpa_ut_v221_t8ypvp6d/caps/snap_row1_after_20261213_145639_940_002.png
+[14:56:39] [SNAP] (Row 1) Bukti [render] disimpan -> /tmp/rpa_ut_v221_t8ypvp6d/caps/snap_row1_20261213_145639_959_003.png
+[14:56:39] [SNAP] (Row 1) Bukti [render] disimpan -> /tmp/rpa_ut_v221_t8ypvp6d/caps/snap_row1_20261213_145639_977_004.png
+ok
+test_v22_2_custom_scroll_keys_f8_f7_dsl_runtime_and_dynamic_ui (__main__.Test40V222CustomScrollKeysDynamicUI.test_v22_2_custom_scroll_keys_f8_f7_dsl_runtime_and_dynamic_ui) ... [14:56:39] [SCROLL] Auto-Scroll Fase 1 (F8) selesai (1 hal, Bottom 'Bottom') -> lanjut Fase 2 naik (F7)...
+ok
+test_v22_3_fill_before_after_auto_capture_multi_slot_and_custom_labels (__main__.Test41V223FillAutoMarkCaptureFixAndCustomLabels.test_v22_3_fill_before_after_auto_capture_multi_slot_and_custom_labels) ... [14:56:40] [SNAP] (Row 0) Bukti [render] (+1 mark) disimpan -> /tmp/rpa_ut_v223_gmsl4rkm/caps/snap_row0_lama_20261213_145640_003_001.png
+[14:56:40] [SNAP] (Row 0) Bukti [render] (+1 mark) disimpan -> /tmp/rpa_ut_v223_gmsl4rkm/caps/snap_row0_baru_20261213_145640_032_002.png
+[14:56:40] [SNAP] (Row 0) Bukti [render] (+2 mark) disimpan -> /tmp/rpa_ut_v223_gmsl4rkm/caps/snap_row0_pre_20261213_145640_055_003.png
+[14:56:40] [SNAP] (Row 0) Bukti [render] (+2 mark) disimpan -> /tmp/rpa_ut_v223_gmsl4rkm/caps/snap_row0_post_20261213_145640_078_004.png
+ok
+test_v22_4_auto_scroll_reverses_from_bottom_to_pageup_even_when_cursor_resets_or_partial_page (__main__.Test42V224ScrollTopMarkerAndAfterScrollSub.test_v22_4_auto_scroll_reverses_from_bottom_to_pageup_even_when_cursor_resets_or_partial_page) ... ok
+test_v22_4_top_text_boundary_and_after_scroll_sub_break_continue (__main__.Test42V224ScrollTopMarkerAndAfterScrollSub.test_v22_4_top_text_boundary_and_after_scroll_sub_break_continue) ... [14:56:40] [SCROLL] Auto-Scroll dihentikan aman oleh perintah break pada [SUB: HANDLE_SCROLL].
+ok
+test_v22_4_top_text_word_boundary_and_no_premature_stop_on_bottom (__main__.Test42V224ScrollTopMarkerAndAfterScrollSub.test_v22_4_top_text_word_boundary_and_no_premature_stop_on_bottom) ... ok
+test_v22_5_dsl_sql_concat_backslash_empty_end_multiline_expr_and_builtins (__main__.Test43V225BugFixesAuditHardening.test_v22_5_dsl_sql_concat_backslash_empty_end_multiline_expr_and_builtins) ... ok
+test_v22_5_engine_5250_paths_pcomm_bracket_fill_at_subfile_automark_and_status (__main__.Test43V225BugFixesAuditHardening.test_v22_5_engine_5250_paths_pcomm_bracket_fill_at_subfile_automark_and_status) ... [14:56:40] [INFO] Mode Output-Only Excel aktif -> hasil save:/save_img:/subfile akan disimpan ke /tmp/rpa_ut_v225_eng_mkrrfst3/out_only.xlsx
+[14:56:40] [EXCEL] File output Excel berhasil disimpan -> /tmp/rpa_ut_v225_eng_mkrrfst3/out_only.xlsx
+[14:56:40] [MAIL] Auto-flush file hasil sebelum membungkus/melampirkan ke email.
+[14:56:40] [EXCEL] File output Excel berhasil disimpan -> /tmp/rpa_ut_v225_eng_mkrrfst3/out_only.xlsx
+[14:56:40] [INFO] SELESAI: 0 Diproses (0 Sukses, 0 Gagal, 0 Dilewati) dalam 0.0s | Step: 2.
+[14:56:40] [SUBFILE] Subfile ditulis ke file '/tmp/rpa_ut_v225_eng_mkrrfst3/subfile.csv' (1 baris).
+[14:56:40] [SUBFILE] Tarik subfile selesai: 1 baris -> sheet 'SF'.
+ok
+test_v22_5_excel_blank_rows_formulas_com_types_and_double_flush (__main__.Test43V225BugFixesAuditHardening.test_v22_5_excel_blank_rows_formulas_com_types_and_double_flush) ... ok
+test_v22_5_owa_mail_profile_boundary_and_timeout_failures (__main__.Test43V225BugFixesAuditHardening.test_v22_5_owa_mail_profile_boundary_and_timeout_failures) ... ok
+test_v22_5_studio_zip_security_preflight_scroll_sub_log_counts_and_parallel_guard (__main__.Test43V225BugFixesAuditHardening.test_v22_5_studio_zip_security_preflight_scroll_sub_log_counts_and_parallel_guard) ... ok
+test_v22_5_ui_subfile_mapper_runner_and_multijob_fixes (__main__.Test43V225BugFixesAuditHardening.test_v22_5_ui_subfile_mapper_runner_and_multijob_fixes) ... ok
+
+----------------------------------------------------------------------
+Ran 85 tests in 6.167s
+
+OK

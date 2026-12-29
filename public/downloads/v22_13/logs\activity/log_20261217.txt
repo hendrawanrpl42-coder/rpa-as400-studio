@@ -1,0 +1,18 @@
+[08:37:22] [SCROLL] Auto-Scroll Fase 1 (F8) selesai (1 hal, Bottom 'Bottom') -> lanjut Fase 2 naik (F7)...
+[08:37:33] [INFO] Workflow tanpa aksi layar 5250 — berjalan mandiri tanpa memerlukan emulator PCOMM / IBM ACS.
+[08:37:33] [INFO] Mode Output-Only Excel aktif -> hasil save:/save_img:/subfile akan disimpan ke data\data.xlsx
+[08:37:33] [INFO] [HTTP] HTTP GET http://127.0.0.1:49609/inquiry -> 200 (1 ms, 63 chars) | hdrs=0 | auto_vars=5
+[08:37:33] [AUDIT PACK] Audit Pack selesai -> 'logs\audit_pack/audit_RPA_Run_20261217_083733.zip'
+[08:37:33] [INFO] SELESAI: 0 Diproses (0 Sukses, 0 Gagal, 0 Dilewati) dalam 0.0s | Step: 3.
+[08:47:23] [SCROLL] Auto-Scroll Fase 1 (F8) selesai (1 hal, Bottom 'Bottom') -> lanjut Fase 2 naik (F7)...
+[08:47:34] [INFO] Workflow tanpa aksi layar 5250 — berjalan mandiri tanpa memerlukan emulator PCOMM / IBM ACS.
+[08:47:34] [INFO] Mode Output-Only Excel aktif -> hasil save:/save_img:/subfile akan disimpan ke data\data.xlsx
+[08:47:34] [INFO] [HTTP] HTTP GET http://127.0.0.1:49465/inquiry -> 200 (1 ms, 63 chars) | hdrs=0 | auto_vars=5
+[08:47:34] [AUDIT PACK] Audit Pack selesai -> 'logs\audit_pack/audit_RPA_Run_20261217_084734.zip'
+[08:47:34] [INFO] SELESAI: 0 Diproses (0 Sukses, 0 Gagal, 0 Dilewati) dalam 0.0s | Step: 3.
+[08:48:28] [SCROLL] Auto-Scroll Fase 1 (F8) selesai (1 hal, Bottom 'Bottom') -> lanjut Fase 2 naik (F7)...
+[08:48:39] [INFO] Workflow tanpa aksi layar 5250 — berjalan mandiri tanpa memerlukan emulator PCOMM / IBM ACS.
+[08:48:39] [INFO] Mode Output-Only Excel aktif -> hasil save:/save_img:/subfile akan disimpan ke data\data.xlsx
+[08:48:39] [INFO] [HTTP] HTTP GET http://127.0.0.1:50160/inquiry -> 200 (1 ms, 63 chars) | hdrs=0 | auto_vars=5
+[08:48:39] [AUDIT PACK] Audit Pack selesai -> 'logs\audit_pack/audit_RPA_Run_20261217_084839.zip'
+[08:48:39] [INFO] SELESAI: 0 Diproses (0 Sukses, 0 Gagal, 0 Dilewati) dalam 0.0s | Step: 3.

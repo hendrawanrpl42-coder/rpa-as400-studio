@@ -1,0 +1,5 @@
+# Runtime & optional packaging dependencies for RPA AS/400 Studio (Windows)
+# Standard library already covers http.server, sqlite3, socket, ssl, xml, json, csv, ctypes (DPAPI).
+pillow>=10.0.0
+openpyxl>=3.1.0
+pyodbc>=5.0.0; sys_platform == "win32"

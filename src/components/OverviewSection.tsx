@@ -19,10 +19,10 @@ import { downloadVerifiedReleaseFile, downloadVerifiedReleaseZip } from '../util
 const COMPILE_CMD = `# 1) Uji seluruh 206 unit test v1.0
 & $PY_EXE test_rpa_studio_suite.py
 
-# 2) Paling aman dari blokir EDR/Antivirus: jalankan langsung via Python Embedded
+# 2) Jalankan langsung via Python Embedded
 & $PY_EXE rpa_studio.py
 
-# 3) Atau compile --onedir (tanpa temp unpack _MEI seperti --onefile)
+# 3) Atau compile --onedir (waktu buka lebih cepat)
 & $PYI_EXE --onedir --noconsole --clean --name RPA_Studio_App --paths . \`
   --hidden-import=studio_ui \`
   --hidden-import=rpa_table_core \`

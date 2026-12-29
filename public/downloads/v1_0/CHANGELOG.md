@@ -8,7 +8,7 @@ Rilis publik perdana **RPA AS/400 Studio** untuk otomatisasi desktop dan integra
 - **Dual-Backend 5250 Auto-Detect** untuk IBM PCOMM (PC5250) dan IBM i ACS (EHLLAPI).
 - **Visual Workflow Designer** dengan 26 aksi inti terpadu, Smart Recorder, Auto-Mark Before/After, dan Universal Variable Autocomplete.
 - **AS/400 CL Command (`cl_cmd:`)** dengan penangkapan spool `QPRTJOB` otomatis, parser tabel otomatis, Job Log, dan translasi 10 perintah interaktif `WRK*` ke *batch*.
-- **SQL DB2 Zero-PowerShell (`sql_exec:`)** dengan dukungan Query, Modify, Transaction, dan Named SQL Groups.
+- **SQL DB2 AS/400 Terintegrasi (`sql_exec:`)** dengan dukungan Query, Modify, Transaction, dan Named SQL Groups.
 - **Shared Temp SQLite In-Memory Store & Kartu `Find Data`** untuk pencarian ribuan baris `< 5 ms` tanpa looping + aturan *Extract Data* bawaan.
 - **100% Verbatim Fixed-Width Spacing** di `TempDataStore`, `Find Data`, dan tabel UI agar pemotongan posisi (`pos:`) dan rumus angka selalu akurat.
 - **Excel-Only AS/400 Page-Break Cleaner** + 6 variabel data bersih setara Excel (`[CL_CLEAN_OUT]`, `[CL_CLEAN_JSON]`, `[CL_CLEAN_ROW_COUNT]`, `[SQL_CLEAN_OUT]`, `[SQL_CLEAN_JSON]`, `[SQL_CLEAN_ROW_COUNT]`) + ekspor `Text (.txt)` dump verbatim.

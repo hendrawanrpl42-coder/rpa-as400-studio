@@ -21,7 +21,7 @@ LANGKAH 1 — INSTALL DEPENDENCY PYTHON
 ------------------------------------------------------------------------------
   pip install pillow openpyxl pyodbc pyinstaller
 
-*(Jika menggunakan Python Embedded di laptop kantor, ganti `python` / `pip`
+*(Jika menggunakan Python Embedded, ganti `python` / `pip`
 dengan path penuh ke `python.exe` Anda.)*
 
 ------------------------------------------------------------------------------
@@ -36,13 +36,13 @@ Pastikan output akhir menunjukkan:
 *(Catatan: pengujian UI JS syntax gate membutuhkan Node.js terpasang.)*
 
 ------------------------------------------------------------------------------
-LANGKAH 3 — CARA MENJALANKAN (PILIH YANG PALING AMAN UNTUK EDR/ANTIVIRUS)
+LANGKAH 3 — CARA MENJALANKAN & BUILD
 ------------------------------------------------------------------------------
-[OPSI A — PALING AMAN DARI BLOKIR EDR: JALANKAN LANGSUNG VIA PYTHON]
+[OPSI A — JALANKAN LANGSUNG VIA PYTHON]
   python rpa_studio.py
 
-[OPSI B — COMPILE FOLDER (--onedir, JAUH LEBIH AMAN DARI FALSE POSITIVE)]
-Mode `--onedir` tidak mengekstrak file sementara ke `%TEMP%\_MEI*`:
+[OPSI B — COMPILE PORTABLE FOLDER (--onedir, WAKTU BUKA CEPAT)]
+Mode `--onedir` menyiapkan seluruh modul langsung di dalam satu folder:
 
   pyinstaller --onedir --noconsole --clean --noconfirm --name RPA_Studio_App `
     --paths . `

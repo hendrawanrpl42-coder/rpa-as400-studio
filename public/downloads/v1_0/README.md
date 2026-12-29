@@ -10,7 +10,7 @@
 
 1. **Dual-Backend 5250 Automation:** Rekaman layar otomatis (*Record*), *Smart Fill* berdasar label lengkap (`fill:`, `fill_smart:`, `fill_row:`, `fill_at:`), baca subfile (`read_subfile:`), navigasi F1–F24, tunggu teks/layar, dan *Auto-Mark Screenshot Before/After*.
 2. **AS/400 CL Command (`cl_cmd:`):** Eksekusi perintah CL *non-interactive* tanpa membuka layar 5250 memakai profil koneksi DB2 yang sama, penangkapan spool `QPRTJOB` otomatis beserta Job Log, serta translasi otomatis 10 perintah interaktif `WRK*` (`WRKOBJ`, `WRKLIB`, `WRKUSRPRF`, `WRKOBJPDM`, `WRKMBRPDM`, `WRKLIBPDM`, `WRKJOBD`, `WRKMSGQ`, `WRKDTAARA`, `WRKAUTL`) ke perintah *batch*.
-3. **SQL DB2 Zero-PowerShell (`sql_exec:`):** Query, Modify, dan Transaction (`COMMIT`/`ROLLBACK`) via `pyodbc` / `odbc32.dll` / `jt400` dengan pengelompokan *Named SQL Groups*.
+3. **SQL DB2 AS/400 Terintegrasi (`sql_exec:`):** Query, Modify, dan Transaction (`COMMIT`/`ROLLBACK`) via `pyodbc` / `odbc32.dll` / `jt400` dengan pengelompokan *Named SQL Groups*.
 4. **Shared Temp SQLite In-Memory Store & `Find Data` Zero-Loop (`find_data:`):** Penyimpanan buffer `:memory:` bersama per sesi Run (`CL_1`, `SQL_1`, dst. atau `Temp Name` kustom) dengan pencarian instan `< 5 ms` + *Built-In Extract Data Rules* (`Single Row` & `All Matched Rows`).
 5. **100% Verbatim Fixed-Width Spacing & Variabel Data Bersih Setara Excel:**
    - Spasi dan posisi kolom dijaga 100% utuh pada `CL_1`, `SQL_1`, dan `Find Data` (`white-space: pre`) agar pemotongan posisi (`pos:`) dan rumus angka selalu akurat.

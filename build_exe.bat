@@ -18,7 +18,7 @@ if not exist "%APP_DIR%\rpa_studio.py" (
 echo [1/3] Memasang/mengecek PyInstaller dan dependency...
 python -m pip install -r "%SCRIPT_DIR%requirements.txt" pyinstaller
 
-echo [2/3] Membangun versi Folder (--onedir, aman dari false positive EDR)...
+echo [2/3] Membangun versi Portable Folder (--onedir)...
 pyinstaller --onedir --noconsole --clean --noconfirm --name RPA_Studio_App ^
   --paths "%APP_DIR%" ^
   --distpath "%SCRIPT_DIR%dist\onedir" ^
@@ -64,6 +64,6 @@ pyinstaller --onefile --noconsole --clean --noconfirm --name RPA_AS400_Studio_v1
 
 echo.
 echo [SELESAI] Hasil build tersedia di:
-echo   - dist\onedir\RPA_Studio_App\RPA_Studio_App.exe   (mode folder / anti-EDR)
+echo   - dist\onedir\RPA_Studio_App\RPA_Studio_App.exe   (mode folder portabel)
 echo   - dist\onefile\RPA_AS400_Studio_v1.0.exe          (mode 1 file EXE)
 pause

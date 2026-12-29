@@ -134,7 +134,7 @@ jobs:
           $sizeMB = [math]::Round((Get-Item $exePath).Length / 1MB, 2)
           Write-Host "Built onefile EXE: $exePath ($sizeMB MB)"
 
-      - name: Build Portable Folder Bundle (--onedir, Anti-EDR Friendly)
+      - name: Build Portable Folder Bundle (--onedir)
         shell: pwsh
         run: |
           $srcDir = (Resolve-Path $env:APP_SRC_DIR).Path
@@ -189,7 +189,7 @@ jobs:
           # 1. Standalone 1-EXE
           Copy-Item "build_out\onefile\RPA_AS400_Studio_v1.0.exe" "release_assets\RPA_AS400_Studio_v1.0.exe" -Force
 
-          # 2. Portable --onedir folder bundle (recommended for locked corporate laptops)
+          # 2. Portable --onedir folder bundle (faster startup)
           Compress-Archive -Path "build_out\onedir\RPA_Studio_App" -DestinationPath "release_assets\RPA_Studio_App_v1.0_onedir_win64.zip" -Force
 
           # 3. Clean Python source ZIP built directly from public/downloads/v1_0
@@ -240,7 +240,7 @@ jobs:
 
             ### Pilihan Unduhan
             - **`RPA_AS400_Studio_v1.0.exe`** — File tunggal *standalone* (`--onefile --noconsole`), tinggal klik 2x untuk menjalankan.
-            - **`RPA_Studio_App_v1.0_onedir_win64.zip`** — Versi folder portabel (`--onedir --noconsole`), **paling disarankan untuk laptop kantor dengan EDR/Antivirus ketat**.
+            - **`RPA_Studio_App_v1.0_onedir_win64.zip`** — Versi folder portabel (`--onedir --noconsole`) dengan waktu buka lebih cepat (direkomendasikan).
             - **`RPA_AS400_Studio_v1.0_Complete.zip`** — Paket source Python lengkap untuk dijalankan langsung via Python / Python Embedded.
             - **`HASIL_UNIT_TEST_v1_0.txt`** — Bukti eksekusi unit test otomatis dari CI.
             - **`SHA256SUMS.txt`** — Hash SHA-256 untuk memverifikasi keutuhan berkas unduhan.

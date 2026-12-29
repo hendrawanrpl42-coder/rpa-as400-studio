@@ -1,9 +1,9 @@
 @echo off
 setlocal
-title RPA AS/400 Studio Launcher
+title RPA AS/400 Studio v1.0 Launcher
 
 set "SCRIPT_DIR=%~dp0"
-set "APP_DIR=%SCRIPT_DIR%public\downloads\v22_31"
+set "APP_DIR=%SCRIPT_DIR%public\downloads\v1_0"
 
 if not exist "%APP_DIR%\rpa_studio.py" (
     if exist "%SCRIPT_DIR%rpa_studio.py" (

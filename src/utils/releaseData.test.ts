@@ -37,47 +37,37 @@ test('filterBugFixes filters accurately by category, severity, and search text',
   assert.equal(subfileQuery[0].id, 'BUG-12');
 });
 
-test('parseUnittestReport parses the real HASIL_UNIT_TEST_v22_31.txt artifact (206/206 PASS)', () => {
-  const reportPath = path.resolve(process.cwd(), 'public/downloads/v22_31/HASIL_UNIT_TEST_v22_31.txt');
-  const raw = fs.readFileSync(reportPath, 'utf-8');
-  const parsed = parseUnittestReport(raw);
+test('parseUnittestReport parses unittest output summary and individual statuses accurately', () => {
+  const sampleReport = [
+    'test_alpha (__main__.Test01Core) ... ok',
+    'test_beta (__main__.Test73V2231FindDataVerbatimSpacingCleanVarsAndNumericInputFix) ... ok',
+    'test_gamma (__main__.Test73V2231FindDataVerbatimSpacingCleanVarsAndNumericInputFix) ...',
+    'ok',
+    '',
+    '----------------------------------------------------------------------',
+    'Ran 3 tests in 1.234s',
+    '',
+    'OK',
+  ].join('\n');
+  const parsed = parseUnittestReport(sampleReport);
 
   assert.equal(parsed.overallOk, true);
-  assert.equal(parsed.total, 206);
-  assert.equal(parsed.passed, 206);
+  assert.equal(parsed.total, 3);
+  assert.equal(parsed.passed, 3);
   assert.equal(parsed.failed, 0);
-  assert.equal(parsed.cases.length, 206);
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test51V229IntegrationTcpHttpMft'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test53V2211VisualExtractAndNo5250Execution'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test54V2212LargeTextRulerAndStreamlinedDropdown'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test55V2213SftpListingTraceLightModeAndExtractFix'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test56V2214VerticalExcelMultiRowExtractNestedJsonAndForEach'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test57V2215UniversalAutoVariableAutocomplete'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test58V2216MftReadyFileAndAntiPartialGuard'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test59V2217AnchorFirstDualDownloadAndDynamicCard'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test60V2218SqlDb2QueryModifyTransactionAndExport'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test61V2219SqlSimpleLoginGroupAndWinError5Fix'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test62V2220SqlZeroPowerShellJt400AndNativeOdbcDll'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test63V2221SqlAutoDetectPyodbcPcommAcsAndFallback'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test64V2222SqlJava8ClassLoaderNestedJarAndZeroChoiceUi'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test65V2223SqlNonJournaledLibSlashNamingAssetsLoginAndGroups'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test66V2224RecordFullLabelAndCustomStudioSettingsPerUser'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test67V2225ClCommandAutoTableJobLogAndAdminForceLock'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test68V2226ClCmdAntiHangZeroSystemScanDspjobAndWrkobjBatchTranslate'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test69V2227ClCmdQprtjobCurrentUserSpoolCaptureAndExpandedWrkMap'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test70V2228ExactScreenDumpTxtExportForAllIntegrations'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test71V2229FindDataTempSqlitePlayLockAndNumericInputs'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test72V2230ExcelOnlyAs400PageBreakCleaner'));
-  assert.ok(parsed.cases.some((c) => c.suite === 'Test73V2231FindDataVerbatimSpacingCleanVarsAndNumericInputFix'));
+  assert.equal(parsed.durationSec, '1.234');
+  assert.equal(parsed.cases.length, 3);
+  assert.equal(parsed.cases[1].suite, 'Test73V2231FindDataVerbatimSpacingCleanVarsAndNumericInputFix');
+  assert.equal(parsed.cases[2].status, 'PASS');
 });
 
-test('release manifest matches actual packaged files and ZIP archive on disk', () => {
+test('release manifest matches actual packaged v1.0 files and ZIP archive on disk', () => {
   const zipPath = path.resolve(process.cwd(), 'public/downloads', RELEASE_META.zipName);
   assert.equal(fs.existsSync(zipPath), true);
   assert.equal(fs.statSync(zipPath).size, RELEASE_META.zipBytes);
-  assert.equal(RELEASE_FILES.length, 11);
+  assert.equal(RELEASE_FILES.length, 10);
   for (const entry of RELEASE_FILES) {
-    const filePath = path.resolve(process.cwd(), 'public/downloads/v22_31', entry.name);
+    const filePath = path.resolve(process.cwd(), 'public/downloads/v1_0', entry.name);
     assert.equal(fs.existsSync(filePath), true, `Missing ${entry.name}`);
     assert.equal(fs.statSync(filePath).size, entry.bytes, `Byte mismatch on ${entry.name}`);
   }

@@ -1,4 +1,4 @@
-name: Build Windows EXE (RPA AS/400 Studio)
+name: Build Windows EXE (RPA AS/400 Studio v1.0)
 
 on:
   push:
@@ -8,20 +8,26 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      create_release:
+        description: "Publish GitHub Release for this build?"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 env:
-  APP_SRC_DIR: public/downloads/v22_31
-  APP_VERSION: v22.31
+  APP_SRC_DIR: public/downloads/v1_0
+  APP_VERSION: v1.0
   PYTHONUTF8: "1"
   PYTHONDONTWRITEBYTECODE: "1"
 
 jobs:
-  build-windows-exe:
-    name: Test & Compile Windows EXE
-    runs-on: windows-latest
+  unit-tests:
+    name: Run Unit Tests & UI Gate (Linux)
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository
@@ -31,50 +37,78 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          architecture: "x64"
           cache: "pip"
           cache-dependency-path: requirements.txt
 
-      - name: Setup Node.js 22 (for UI JS syntax gate)
+      - name: Setup Node.js 22 (for JS syntax gate)
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Install Build & Runtime Dependencies
-        shell: pwsh
+      - name: Install Test Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt pyinstaller
+          pip install -r requirements.txt
 
-      - name: Run Automated Unit Test Suite
-        shell: pwsh
+      - name: Run Full Automated Test Suite (206 tests)
         working-directory: ${{ env.APP_SRC_DIR }}
         run: |
-          python test_rpa_v22_31_suite.py
+          python -u test_rpa_studio_suite.py 2>&1 | tee "$GITHUB_WORKSPACE/HASIL_UNIT_TEST_v1_0.txt"
 
-      - name: Clean Temporary Test Folders
+      - name: Upload Test Log Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-report-${{ env.APP_VERSION }}
+          path: HASIL_UNIT_TEST_v1_0.txt
+          retention-days: 30
+          if-no-files-found: warn
+
+  build-windows-exe:
+    name: Compile Windows EXE (--onefile & --onedir)
+    needs: unit-tests
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12 (Windows x64)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: "x64"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Install Dependencies & PyInstaller
         shell: pwsh
         run: |
-          foreach ($dir in @("logs", "data", "__pycache__", "configs", "rules", "flags")) {
-            $target = Join-Path "${{ env.APP_SRC_DIR }}" $dir
-            if (Test-Path $target) {
-              Remove-Item -Recurse -Force $target
-            }
-          }
+          python --version
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+          pyinstaller --version
 
       - name: Build Standalone 1-EXE (--onefile)
         shell: pwsh
         run: |
+          $srcDir = (Resolve-Path $env:APP_SRC_DIR).Path
+          $entry  = Join-Path $srcDir "rpa_studio.py"
+          $dist   = Join-Path $PWD "build_out\onefile"
+          $work   = Join-Path $PWD "build_out\work_onefile"
+          $spec   = Join-Path $PWD "build_out\spec_onefile"
+
           pyinstaller `
             --onefile `
             --noconsole `
             --clean `
             --noconfirm `
-            --name RPA_AS400_Studio `
-            --paths "${{ env.APP_SRC_DIR }}" `
-            --distpath "build_out/onefile" `
-            --workpath "build_out/work_onefile" `
-            --specpath "build_out/spec" `
+            --log-level=INFO `
+            --name "RPA_AS400_Studio_v1.0" `
+            --paths "$srcDir" `
+            --distpath "$dist" `
+            --workpath "$work" `
+            --specpath "$spec" `
             --hidden-import=studio_ui `
             --hidden-import=rpa_table_core `
             --hidden-import=rpa_integrations `
@@ -82,23 +116,40 @@ jobs:
             --hidden-import=rpa_mail_owa `
             --hidden-import=pyodbc `
             --hidden-import=openpyxl `
+            --hidden-import=openpyxl.styles `
+            --hidden-import=openpyxl.utils `
+            --hidden-import=openpyxl.drawing.image `
             --hidden-import=PIL `
-            --collect-submodules=openpyxl `
-            "${{ env.APP_SRC_DIR }}/rpa_studio.py"
+            --hidden-import=PIL.Image `
+            --hidden-import=PIL.ImageDraw `
+            --hidden-import=PIL.ImageFont `
+            "$entry"
 
-      - name: Build Folder Bundle (--onedir, Anti-EDR Friendly)
+          $exePath = Join-Path $dist "RPA_AS400_Studio_v1.0.exe"
+          if (-not (Test-Path $exePath)) { throw "EXE not generated: $exePath" }
+          $sizeMB = [math]::Round((Get-Item $exePath).Length / 1MB, 2)
+          Write-Host "Built onefile EXE: $exePath ($sizeMB MB)"
+
+      - name: Build Portable Folder Bundle (--onedir, Anti-EDR Friendly)
         shell: pwsh
         run: |
+          $srcDir = (Resolve-Path $env:APP_SRC_DIR).Path
+          $entry  = Join-Path $srcDir "rpa_studio.py"
+          $dist   = Join-Path $PWD "build_out\onedir"
+          $work   = Join-Path $PWD "build_out\work_onedir"
+          $spec   = Join-Path $PWD "build_out\spec_onedir"
+
           pyinstaller `
             --onedir `
             --noconsole `
             --clean `
             --noconfirm `
-            --name RPA_Studio_App `
-            --paths "${{ env.APP_SRC_DIR }}" `
-            --distpath "build_out/onedir" `
-            --workpath "build_out/work_onedir" `
-            --specpath "build_out/spec" `
+            --log-level=INFO `
+            --name "RPA_Studio_App" `
+            --paths "$srcDir" `
+            --distpath "$dist" `
+            --workpath "$work" `
+            --specpath "$spec" `
             --hidden-import=studio_ui `
             --hidden-import=rpa_table_core `
             --hidden-import=rpa_integrations `
@@ -106,38 +157,61 @@ jobs:
             --hidden-import=rpa_mail_owa `
             --hidden-import=pyodbc `
             --hidden-import=openpyxl `
+            --hidden-import=openpyxl.styles `
+            --hidden-import=openpyxl.utils `
+            --hidden-import=openpyxl.drawing.image `
             --hidden-import=PIL `
-            --collect-submodules=openpyxl `
-            "${{ env.APP_SRC_DIR }}/rpa_studio.py"
+            --hidden-import=PIL.Image `
+            --hidden-import=PIL.ImageDraw `
+            --hidden-import=PIL.ImageFont `
+            "$entry"
 
-      - name: Package Release Artifacts & Checksums
+          $exePath = Join-Path $dist "RPA_Studio_App\RPA_Studio_App.exe"
+          if (-not (Test-Path $exePath)) { throw "Onedir EXE not generated: $exePath" }
+          Write-Host "Built onedir EXE: $exePath"
+
+      - name: Download Test Report From Previous Job
+        uses: actions/download-artifact@v4
+        with:
+          name: unit-test-report-${{ env.APP_VERSION }}
+          path: release_assets
+
+      - name: Package Release Assets & SHA-256 Checksums
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path "release_assets" | Out-Null
+          $srcDir = (Resolve-Path $env:APP_SRC_DIR).Path
 
           # 1. Standalone 1-EXE
-          Copy-Item "build_out/onefile/RPA_AS400_Studio.exe" "release_assets/RPA_AS400_Studio.exe" -Force
+          Copy-Item "build_out\onefile\RPA_AS400_Studio_v1.0.exe" "release_assets\RPA_AS400_Studio_v1.0.exe" -Force
 
-          # 2. Portable --onedir folder bundle (ZIP)
-          Compress-Archive -Path "build_out/onedir/RPA_Studio_App" -DestinationPath "release_assets/RPA_Studio_App_onedir_win64.zip" -Force
+          # 2. Portable --onedir folder bundle (recommended for locked corporate laptops)
+          Compress-Archive -Path "build_out\onedir\RPA_Studio_App" -DestinationPath "release_assets\RPA_Studio_App_v1.0_onedir_win64.zip" -Force
 
-          # 3. Complete Python source bundle + quick scripts
-          Copy-Item "public/downloads/RPAHEND_v22.31_Final_Complete.zip" "release_assets/RPAHEND_v22.31_Final_Complete.zip" -Force
-          Copy-Item "${{ env.APP_SRC_DIR }}/CARA_COMPILE_1EXE.txt" "release_assets/CARA_COMPILE_1EXE.txt" -Force
-          Copy-Item "${{ env.APP_SRC_DIR }}/HASIL_UNIT_TEST_v22_31.txt" "release_assets/HASIL_UNIT_TEST_v22_31.txt" -Force
-
-          # 4. SHA-256 verification checksums
-          $lines = Get-ChildItem -Path "release_assets" -File | Sort-Object Name | ForEach-Object {
-            $hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLower()
-            "$hash  $($_.Name)"
+          # 3. Clean Python source ZIP built directly from public/downloads/v1_0
+          $cleanStage = Join-Path $PWD "build_out\src_stage"
+          if (Test-Path $cleanStage) { Remove-Item -Recurse -Force $cleanStage }
+          New-Item -ItemType Directory -Force -Path $cleanStage | Out-Null
+          Get-ChildItem -Path $srcDir -File | ForEach-Object {
+            Copy-Item $_.FullName -Destination $cleanStage -Force
           }
-          $lines | Set-Content -Path "release_assets/SHA256SUMS.txt" -Encoding UTF8
+          Compress-Archive -Path (Join-Path $cleanStage "*") -DestinationPath "release_assets\RPA_AS400_Studio_v1.0_Complete.zip" -Force
 
-          Write-Host "=== Release Assets ==="
+          # 4. SHA-256 checksums
+          $checksums = Get-ChildItem -Path "release_assets" -File |
+            Where-Object { $_.Name -ne "SHA256SUMS.txt" } |
+            Sort-Object Name |
+            ForEach-Object {
+              $hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLower()
+              "$hash  $($_.Name)"
+            }
+          $checksums | Set-Content -Path "release_assets\SHA256SUMS.txt" -Encoding UTF8
+
+          Write-Host "=== Final Release Assets ==="
           Get-ChildItem -Path "release_assets" -File | Select-Object Name, Length | Format-Table -AutoSize
-          Get-Content "release_assets/SHA256SUMS.txt"
+          Get-Content "release_assets\SHA256SUMS.txt"
 
-      - name: Upload Build Artifacts (Downloadable from Actions Tab)
+      - name: Upload Build Artifacts (Actions Tab)
         uses: actions/upload-artifact@v4
         with:
           name: RPA-AS400-Studio-${{ env.APP_VERSION }}-Windows-x64
@@ -145,21 +219,22 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      - name: Create GitHub Release (on Tag Push v*)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.create_release == true)
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || env.APP_VERSION }}
+          name: "RPA AS/400 Studio ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || env.APP_VERSION }}"
           generate_release_notes: true
           files: release_assets/*
           body: |
-            ## RPA AS/400 Studio ${{ github.ref_name }} (Windows x64)
+            ## RPA AS/400 Studio v1.0 (Windows x64)
 
-            Otomatis dikompilasi dan diuji oleh GitHub Actions dari source resmi **`public/downloads/v22_31/`**.
+            Otomatis diuji (206 unit test) dan dikompilasi oleh **GitHub Actions** untuk Windows 10/11 (64-bit).
 
             ### Pilihan Unduhan
-            - **`RPA_AS400_Studio.exe`** — Versi *standalone* 1 file EXE (`--onefile --noconsole`).
-            - **`RPA_Studio_App_onedir_win64.zip`** — Versi folder portabel (`--onedir --noconsole`), **lebih disarankan untuk laptop kantor dengan EDR/Antivirus ketat**.
-            - **`RPAHEND_v22.31_Final_Complete.zip`** — Source Python lengkap (11 berkas + README + hasil unit test).
-            - **`SHA256SUMS.txt`** — Checksum SHA-256 untuk verifikasi keutuhan berkas.
-
-            > **Catatan Keamanan:** Jalankan dengan membuka `RPA_AS400_Studio.exe` atau `RPA_Studio_App\RPA_Studio_App.exe`. Aplikasi berjalan 100% lokal (`http://127.0.0.1:8765`).
+            - **`RPA_AS400_Studio_v1.0.exe`** — File tunggal *standalone* (`--onefile --noconsole`), tinggal klik 2x untuk menjalankan.
+            - **`RPA_Studio_App_v1.0_onedir_win64.zip`** — Versi folder portabel (`--onedir --noconsole`), **paling disarankan untuk laptop kantor dengan EDR/Antivirus ketat**.
+            - **`RPA_AS400_Studio_v1.0_Complete.zip`** — Paket source Python lengkap untuk dijalankan langsung via Python / Python Embedded.
+            - **`HASIL_UNIT_TEST_v1_0.txt`** — Bukti eksekusi unit test otomatis dari CI.
+            - **`SHA256SUMS.txt`** — Hash SHA-256 untuk memverifikasi keutuhan berkas unduhan.

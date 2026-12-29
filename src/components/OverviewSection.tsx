@@ -5,6 +5,7 @@ import {
   Copy,
   Database,
   Download,
+  ExternalLink,
   FileCode2,
   FileText,
   Loader2,
@@ -15,8 +16,8 @@ import {
 import { RELEASE_FILES, RELEASE_META, formatBytes, type ReleaseFileEntry } from '../utils/releaseData';
 import { downloadVerifiedReleaseFile, downloadVerifiedReleaseZip } from '../utils/verifiedDownload';
 
-const COMPILE_CMD = `# 1) Uji seluruh 206 unit test v22.31 Final
-& $PY_EXE test_rpa_v22_31_suite.py
+const COMPILE_CMD = `# 1) Uji seluruh 206 unit test v1.0
+& $PY_EXE test_rpa_studio_suite.py
 
 # 2) Paling aman dari blokir EDR/Antivirus: jalankan langsung via Python Embedded
 & $PY_EXE rpa_studio.py
@@ -99,7 +100,7 @@ export function OverviewSection({ onNavigate }: OverviewSectionProps) {
             <p className="text-sm leading-relaxed text-slate-600">
               Pembaruan <b>Spasi Fixed-Width 100% Verbatim</b> pada <code className="font-mono text-xs">TempDataStore</code> (<code className="font-mono text-xs">CL_1</code>, <code className="font-mono text-xs">SQL_1</code>) &amp; grid/variabel <b>Find Data</b> agar pemotongan posisi (<code className="font-mono text-xs">pos:</code>) dan rumus angka tidak pernah bergeser, dilengkapi <b>6 Variabel Data Bersih Setara Excel</b> (<code className="font-mono text-xs">[CL_CLEAN_OUT/JSON/ROW_COUNT]</code>, <code className="font-mono text-xs">[SQL_CLEAN_OUT/JSON/ROW_COUNT]</code>) + opsi <code className="font-mono text-xs">Data View: Raw | Clean</code>, serta perbaikan <b>input angka 100% bebas hapus &amp; edit seperti string</b> (termasuk digit pertama) di seluruh form &amp; Visual Pick &amp; Extract.
             </p>
-            <div className="pt-1">
+            <div className="flex flex-wrap items-center gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => onNavigate('sql-sim')}
@@ -108,6 +109,24 @@ export function OverviewSection({ onNavigate }: OverviewSectionProps) {
                 <Database className="h-3.5 w-3.5" />
                 <span>Coba Langsung di Tab Simulasi Live SQL</span>
               </button>
+              <a
+                href={RELEASE_META.releasesUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>GitHub Releases (.EXE)</span>
+              </a>
+              <a
+                href={RELEASE_META.actionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>Actions Build</span>
+              </a>
             </div>
           </div>
 
@@ -125,7 +144,7 @@ export function OverviewSection({ onNavigate }: OverviewSectionProps) {
             <div className="flex items-center gap-2 text-xs text-slate-500 tabular-nums">
               <span>{formatBytes(RELEASE_META.zipBytes)}</span>
               <span>·</span>
-              <span>11 file lengkap (Kode + README + Handover + Unit Test)</span>
+              <span>10 file lengkap (Kode + README + Changelog + Unit Test)</span>
             </div>
             {zipStatus && (
               <div
@@ -186,7 +205,7 @@ export function OverviewSection({ onNavigate }: OverviewSectionProps) {
             {RELEASE_META.passedTests} / {RELEASE_META.totalTests} PASS
           </p>
           <p className="mt-1 text-xs text-slate-600 tabular-nums">
-            Durasi {RELEASE_META.testDurationSec}s · 0 gagal, 0 error
+            Dijalankan otomatis oleh GitHub Actions CI
           </p>
         </button>
 

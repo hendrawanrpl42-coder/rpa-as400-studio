@@ -1,23 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Check, Copy, Download, Search } from 'lucide-react';
 
-type DocChoice = 'readme' | 'compile' | 'handover';
+type DocChoice = 'readme' | 'compile' | 'changelog';
 
 const DOC_CONFIG: Record<DocChoice, { title: string; filename: string; href: string }> = {
   readme: {
-    title: 'README.md (Dokumentasi Lengkap v22.31)',
+    title: 'README.md (Dokumentasi Paket v1.0)',
     filename: 'README.md',
-    href: '/downloads/v22_31/README.md',
+    href: '/downloads/v1_0/README.md',
   },
   compile: {
     title: 'CARA_COMPILE_1EXE.txt (Panduan Jalankan Aman & PyInstaller Offline)',
     filename: 'CARA_COMPILE_1EXE.txt',
-    href: '/downloads/v22_31/CARA_COMPILE_1EXE.txt',
+    href: '/downloads/v1_0/CARA_COMPILE_1EXE.txt',
   },
-  handover: {
-    title: 'HANDOVER_PROGRESS_v22_31.md (Ringkasan Handover)',
-    filename: 'HANDOVER_PROGRESS_v22_31.md',
-    href: '/downloads/v22_31/HANDOVER_PROGRESS_v22_31.md',
+  changelog: {
+    title: 'CHANGELOG.md (Catatan Rilis v1.0)',
+    filename: 'CHANGELOG.md',
+    href: '/downloads/v1_0/CHANGELOG.md',
   },
 };
 
@@ -136,14 +136,14 @@ export function DocViewerSection() {
             </button>
             <button
               type="button"
-              onClick={() => setDocKey('handover')}
+              onClick={() => setDocKey('changelog')}
               className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                docKey === 'handover'
+                docKey === 'changelog'
                   ? 'bg-white text-slate-900 shadow-xs ring-1 ring-slate-200'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              HANDOVER_PROGRESS_v22_31.md
+              CHANGELOG.md
             </button>
           </div>
 

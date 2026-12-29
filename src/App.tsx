@@ -25,12 +25,12 @@ import { downloadVerifiedReleaseZip } from './utils/verifiedDownload';
 type TabKey = 'form-apps' | 'ui-concepts' | 'overview' | 'sql-sim' | 'fixes' | 'readme' | 'tests';
 
 const NAV_ITEMS: Array<{ key: TabKey; label: string; count?: string; icon: typeof PackageCheck }> = [
-  { key: 'overview', label: 'Paket & Download', count: '11 file', icon: PackageCheck },
+  { key: 'overview', label: 'Paket & Download', count: '10 file', icon: PackageCheck },
   { key: 'form-apps', label: 'Form Apps', count: 'Desain', icon: ClipboardList },
   { key: 'sql-sim', label: 'Simulasi Live SQL', count: 'Live', icon: Database },
   { key: 'fixes', label: 'Audit 20 Perbaikan', count: '20', icon: Bug },
   { key: 'readme', label: 'README & Build', icon: BookOpen },
-  { key: 'tests', label: 'Hasil Unit Test', count: '206/206', icon: FlaskConical },
+  { key: 'tests', label: 'Hasil Unit Test', count: '206 test', icon: FlaskConical },
   { key: 'ui-concepts', label: 'Konsep Rombak UI', count: '5 gambar', icon: LayoutTemplate },
 ];
 

@@ -1,0 +1,88 @@
+==============================================================================
+  PANDUAN JALANKAN & COMPILE — RPA AS/400 STUDIO v1.0 (WINDOWS x64)
+  Copyright (c) Hendrawan CBS 2026. All Rights Reserved.
+==============================================================================
+
+DAFTAR ISI PAKET SOURCE (public/downloads/v1_0)
+------------------------------------------------------------------------------
+  1. rpa_studio.py            (Web server lokal, Designer API, Pre-Flight, Settings)
+  2. rpa_engine_as400.py      (Dual-Backend 5250 Engine & TempDataStore lifecycle)
+  3. rpa_table_core.py        (DSL parser/serializer, Excel COM & AST extractor)
+  4. rpa_integrations.py      (CL Cmd, SQL DB2, Find Data, Page-Break Cleaner, HTTP/TCP/MFT)
+  5. studio_ui.py             (Antarmuka SPA offline — 26 aksi inti terpadu)
+  6. rpa_mail_owa.py          (Otomasi OWA Web Mail via Microsoft Edge CDP)
+  7. test_rpa_studio_suite.py (Suite 206 unit test otomatis — Test01..Test73)
+  8. README.md                (Ringkasan fitur rilis v1.0)
+  9. CHANGELOG.md             (Catatan rilis publik v1.0.0)
+ 10. CARA_COMPILE_1EXE.txt    (Panduan ini)
+
+------------------------------------------------------------------------------
+LANGKAH 1 — INSTALL DEPENDENCY PYTHON
+------------------------------------------------------------------------------
+  pip install pillow openpyxl pyodbc pyinstaller
+
+*(Jika menggunakan Python Embedded di laptop kantor, ganti `python` / `pip`
+dengan path penuh ke `python.exe` Anda.)*
+
+------------------------------------------------------------------------------
+LANGKAH 2 — JALANKAN UNIT TEST (206 PENGUJIAN)
+------------------------------------------------------------------------------
+  python test_rpa_studio_suite.py
+
+Pastikan output akhir menunjukkan:
+  Ran 206 tests in ...s
+  OK
+
+*(Catatan: pengujian UI JS syntax gate membutuhkan Node.js terpasang.)*
+
+------------------------------------------------------------------------------
+LANGKAH 3 — CARA MENJALANKAN (PILIH YANG PALING AMAN UNTUK EDR/ANTIVIRUS)
+------------------------------------------------------------------------------
+[OPSI A — PALING AMAN DARI BLOKIR EDR: JALANKAN LANGSUNG VIA PYTHON]
+  python rpa_studio.py
+
+[OPSI B — COMPILE FOLDER (--onedir, JAUH LEBIH AMAN DARI FALSE POSITIVE)]
+Mode `--onedir` tidak mengekstrak file sementara ke `%TEMP%\_MEI*`:
+
+  pyinstaller --onedir --noconsole --clean --noconfirm --name RPA_Studio_App `
+    --paths . `
+    --hidden-import=studio_ui `
+    --hidden-import=rpa_table_core `
+    --hidden-import=rpa_integrations `
+    --hidden-import=rpa_engine_as400 `
+    --hidden-import=rpa_mail_owa `
+    --hidden-import=pyodbc `
+    --hidden-import=openpyxl `
+    --hidden-import=openpyxl.styles `
+    --hidden-import=openpyxl.utils `
+    --hidden-import=openpyxl.drawing.image `
+    --hidden-import=PIL `
+    --hidden-import=PIL.Image `
+    --hidden-import=PIL.ImageDraw `
+    --hidden-import=PIL.ImageFont `
+    rpa_studio.py
+
+  Hasil: dist\RPA_Studio_App\RPA_Studio_App.exe
+
+[OPSI C — COMPILE STANDALONE 1-EXE (--onefile)]
+  pyinstaller --onefile --noconsole --clean --noconfirm --name RPA_AS400_Studio_v1.0 `
+    --paths . `
+    --hidden-import=studio_ui `
+    --hidden-import=rpa_table_core `
+    --hidden-import=rpa_integrations `
+    --hidden-import=rpa_engine_as400 `
+    --hidden-import=rpa_mail_owa `
+    --hidden-import=pyodbc `
+    --hidden-import=openpyxl `
+    --hidden-import=openpyxl.styles `
+    --hidden-import=openpyxl.utils `
+    --hidden-import=openpyxl.drawing.image `
+    --hidden-import=PIL `
+    --hidden-import=PIL.Image `
+    --hidden-import=PIL.ImageDraw `
+    --hidden-import=PIL.ImageFont `
+    rpa_studio.py
+
+  Hasil: dist\RPA_AS400_Studio_v1.0.exe
+
+==============================================================================

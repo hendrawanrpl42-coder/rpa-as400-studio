@@ -31,25 +31,19 @@ Pilih paket sesuai kebutuhan Anda — **tanpa perlu instalasi Python**:
 | **Standalone 1-File EXE** | Penggunaan praktis satu file tunggal — langsung klik 2x **`RPA_AS400_Studio_v1.0.exe`**. | [**Unduh `RPA_AS400_Studio_v1.0.exe`**](https://github.com/hendrawanrpl42-coder/rpa-as400-studio/releases/latest/download/RPA_AS400_Studio_v1.0.exe) |
 | **Alternatif Tanpa `.exe` *(Python)*** | Jika kebijakan kantor memblokir semua file `.exe` eksternal. Ekstrak lalu jalankan `run_studio.bat`. | [**Unduh `RPA_AS400_Studio_v1.0_Complete.zip`**](public/downloads/RPA_AS400_Studio_v1.0_Complete.zip) |
 
-> Semua file rilis resmi dan checksum `SHA256SUMS.txt` tersedia di halaman **[GitHub Releases v1.0](https://github.com/hendrawanrpl42-coder/rpa-as400-studio/releases/latest)**. *(Catatan: aplikasi ini adalah desktop Windows `.exe`/`.zip`, bukan aplikasi Android `.apk`.)*
+> Semua berkas rilis resmi & `SHA256SUMS.txt` ada di **[GitHub Releases v1.0](https://github.com/hendrawanrpl42-coder/rpa-as400-studio/releases/latest)**. *(Jika rilis sedang dibangun atau belum muncul, unduh sementara dari [Actions Build Artifacts](https://github.com/hendrawanrpl42-coder/rpa-as400-studio/actions/workflows/build-windows-exe.yml). Catatan: ini aplikasi desktop Windows `.exe`/`.zip`, bukan Android `.apk`.)*
 
-<!--
-## Tampilan Asli Aplikasi
+## Tampilan Aplikasi
 
-Setelah tangkapan layar asli diunggah ke folder `docs/screenshots/`, hapus tanda komentar HTML ini agar galeri tampil otomatis.
-
-| Visual Workflow Designer | Find Data & Verbatim Spacing |
+| Visual Workflow Designer | Halaman Run & Live Console |
 | :---: | :---: |
-| ![Visual Workflow Designer](docs/screenshots/01-designer.png) | ![Find Data](docs/screenshots/02-find-data.png) |
+| ![Visual Workflow Designer](docs/screenshots/01-designer.jpg) | ![Halaman Run dan Live Console](docs/screenshots/02-run.jpg) |
+| *Susun alur 5250, CL Command, SQL DB2, Find Data, dan Export Excel dalam satu kanvas visual.* | *Jalankan Single Run, Multi-Job, atau Scheduler dengan pemantauan Live Console real-time.* |
 
-| SQL DB2 & CL Command | Live Run Console |
+| Find Data (Verbatim Spacing) | SQL DB2 & CL Command |
 | :---: | :---: |
-| ![SQL DB2 & CL Command](docs/screenshots/03-sql-db2.png) | ![Live Run Console](docs/screenshots/04-run-console.png) |
-
-| Mode Operator | Hasil Ekspor Excel Bersih |
-| :---: | :---: |
-| ![Mode Operator](docs/screenshots/05-operator-mode.png) | ![Hasil Excel Bersih](docs/screenshots/06-hasil-excel.png) |
--->
+| ![Find Data Verbatim Spacing](docs/screenshots/03-find-data.jpg) | ![SQL DB2 dan CL Command](docs/screenshots/04-sql-cl.jpg) |
+| *Cari ribuan baris `< 5 ms` tanpa looping dengan spasi kolom 100% utuh & variabel bersih.* | *Query DB2 & perintah CL (`QPRTJOB`) langsung tanpa membuka layar terminal 5250.* |
 
 ---
 
